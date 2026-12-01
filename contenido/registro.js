@@ -13,10 +13,11 @@
    si se corrige una errata, esa tarjeta reinicia su progreso. */
 window.ECO = window.ECO || { cursos: [] };
 window.ECO.curso = function (c) { window.ECO.cursos.push(c); };
-/* Libros del curso (fuente principal del contenido). Las citas usan las claves cortas «Bates» y «ABC». */
+/* Libros del curso (fuente principal del contenido). Las citas usan las claves cortas «Bates», «ABC» y «Clase». */
 window.ECO.libros = [
   { id: 'bates', corto: 'Bates', titulo: 'Ecografía abdominal: cómo, por qué y cuándo (3.ª ed.)', autor: 'Jane Bates · Elsevier España, 2012', detalle: '11 capítulos: optimización y seguridad, hepatobiliar, páncreas, bazo y linfático, vías renales, retroperitoneo y tubo digestivo, pediatría, abdomen agudo e intervencionismo.' },
-  { id: 'abc', corto: 'ABC', titulo: 'El ABC de la ecografía abdominal (1.ª ed.)', autor: 'Dr. Lorenz Rodríguez · RayosPedia', detalle: 'Generalidades, hígado y vía biliar, páncreas, bazo, riñón y vejiga, tubo digestivo, próstata y ginecología.' }
+  { id: 'abc', corto: 'ABC', titulo: 'El ABC de la ecografía abdominal (1.ª ed.)', autor: 'Dr. Lorenz Rodríguez · RayosPedia', detalle: 'Generalidades, hígado y vía biliar, páncreas, bazo, riñón y vejiga, tubo digestivo, próstata y ginecología.' },
+  { id: 'clase', corto: 'Clase', titulo: 'Diapositivas de clase · Ecografía Abdominal III', autor: 'Dra. Mildred Ericka Kubatz La Madrid (radiología e imagenología)', detalle: '«Clase Peritoneo»: peritoneo, retroperitoneo, aorta, VCI y arterias mesentéricas, modelo de informe (48 diap.). «Clase Patologías»: patologías del peritoneo y del retroperitoneo, apendicitis (31 diap.).' }
 ];
 window.ECO.referencias = [
   { titulo: 'Diagnóstico por ecografía', autor: 'Rumack, Wilson, Charboneau, Levine', uso: 'Tratado de referencia: abdomen, retroperitoneo, vasos, pediatría.' },

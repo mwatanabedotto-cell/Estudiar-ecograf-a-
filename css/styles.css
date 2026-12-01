@@ -339,3 +339,6 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
 body.con-lector .col { padding-bottom: 190px; }
 @media (max-width: 900px) { .lec-barra { left: 0; } }
 @media (max-width: 480px) { .lec-cab .progreso { display: none; } .lec-opts label:nth-child(2) { display: none; } }
+/* Plantilla de informe (material de clase) */
+.informe { background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 14px 18px; margin: 12px 0; font-size: .97rem; }
+.informe p { margin: .4em 0; }

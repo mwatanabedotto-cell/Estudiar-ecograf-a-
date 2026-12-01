@@ -282,4 +282,106 @@
     caja(6, 88, 168, 82, ['Fosa ilíaca derecha'], {}) + caja(236, 88, 168, 82, ['Niño / lactante'], {}) + caja(466, 88, 168, 82, ['Shock + dolor', 'lumbar'], {}) +
     flecha(90, 170, 90, 200) + flecha(320, 170, 320, 200) + flecha(550, 170, 550, 200) +
     caja(6, 200, 168, 88, ['Apéndice &gt; 6 mm', 'no visto ≠ descartado', '→ TC si duda'], { b: K.az, s: 13 }) + caja(236, 200, 168, 88, ['Píloro, donut,', 'remolino'], { b: K.az, s: 13 }) + caja(466, 200, 168, 88, ['AAA: quirófano', 'FAST: líquido', 'ectópico en mujer'], { b: K.bad, s: 13 }), 'Algoritmo del abdomen agudo');
+
+  // ================= ABDOMINAL III · material de clase =================
+  Z['compartimentos-peritoneales'] = D('Cavidad peritoneal (clase, diap. 3–6): el mesocolon transverso separa el compartimento supramesocólico del inframesocólico; los canales paracólicos los comunican y el líquido baja a los recesos más declives (Morison arriba, Douglas o rectovesical en la pelvis).', 640, 330,
+    pa('M150 20 Q320 0 490 20 L520 300 Q320 326 120 300 Z', '#16222a', K.borde) +
+    tx(320, 42, 'SUPRAMESOCÓLICO', { a: 'middle', s: 15, w: 700 }) + lineas(320, 62, ['subfrénicos · perihepático · periesplénico', 'transcavidad de los epiplones'], { a: 'middle', s: 12.5, c: K.mu, dy: 16 }) +
+    pa('M165 92 Q180 82 215 86 L218 122 Q190 126 165 118 Z', K.hig) + tx(190, 140, 'hígado', { a: 'middle', s: 11, mono: true, c: K.mu }) +
+    el(472, 102, 24, 16, '#9a7a8a') + tx(472, 136, 'bazo', { a: 'middle', s: 11, mono: true, c: K.mu }) +
+    ci(232, 120, 8, K.az) + tx(246, 124, 'Morison', { s: 12, c: K.az, w: 700 }) +
+    ci(444, 120, 8, K.az) + tx(432, 124, 'esplenorrenal', { a: 'end', s: 12, c: K.az, w: 700 }) +
+    re(150, 150, 340, 12, K.ac, 6) + tx(320, 178, 'mesocolon transverso', { a: 'middle', s: 12.5, mono: true, c: K.ac }) +
+    tx(320, 206, 'INFRAMESOCÓLICO', { a: 'middle', s: 15, w: 700 }) + tx(320, 222, 'raíz del mesenterio (oblicua)', { a: 'middle', s: 12.5, c: K.mu }) +
+    ln(410, 232, 262, 268, K.mu, 3, '6 4') +
+    re(150, 166, 26, 112, 'rgba(77,143,232,.25)', 10) + re(464, 166, 26, 112, 'rgba(77,143,232,.25)', 10) +
+    tx(132, 222, 'canal', { a: 'end', s: 12, c: K.az }) + tx(132, 238, 'paracólico D', { a: 'end', s: 12, c: K.az }) +
+    tx(508, 222, 'canal', { s: 12, c: K.az }) + tx(508, 238, 'paracólico I', { s: 12, c: K.az }) +
+    flecha(163, 176, 163, 272, K.az) + flecha(226, 128, 168, 168, K.az) +
+    el(320, 290, 76, 18, K.liq, K.az) + tx(320, 295, 'Douglas / rectovesical', { a: 'middle', s: 12, c: K.fg, w: 700 }), 'Compartimentos peritoneales');
+
+  Z['barrido-peritoneal'] = D('Protocolo práctico de la clase (diap. 9–10): ayuno de 6–8 h, decúbito supino, convexo de 2–5 MHz y lineal de 7–15 MHz para el peritoneo parietal; recorrer seis regiones buscando líquido, engrosamiento, irregularidad, masas o colecciones.', 640, 360,
+    [['Hipocondrio D', 'hígado · subfrénico', 'Morison'], ['Epigastrio', 'lig. falciforme', 'región gastrohepática'], ['Hipocondrio I', 'bazo · subfrénico', 'esplenorrenal'], ['Flanco D', 'canal paracólico D', ''], ['Mesogastrio', 'asas · mesenterio', 'espacios interasas'], ['Flanco I', 'canal paracólico I', '']].map(function (k, i) {
+      var x = 10 + (i % 3) * 210, y = 10 + Math.floor(i / 3) * 92;
+      return re(x, y, 200, 84, '#16222a', 10, K.borde) + ci(x + 22, y + 22, 13, '#0b1114', K.ac) + tx(x + 22, y + 27, String(i + 1), { a: 'middle', s: 13, w: 700, c: K.ac }) + tx(x + 42, y + 27, k[0], { s: 14.5, w: 700 }) + lineas(x + 14, y + 52, [k[1], k[2]], { s: 12.5, c: K.mu, dy: 17 });
+    }).join('') +
+    re(220, 194, 200, 70, '#16222a', 10, K.az) + ci(242, 216, 13, '#0b1114', K.az) + tx(242, 221, '7', { a: 'middle', s: 13, w: 700, c: K.az }) + tx(262, 221, 'Pelvis', { s: 14.5, w: 700 }) + tx(234, 246, 'Douglas / rectovesical', { s: 12.5, c: K.mu }) +
+    caja(10, 280, 300, 70, ['Convexo 2–5 MHz → todo el abdomen', 'Lineal 7–15 MHz → peritoneo parietal'], { b: K.ac, s: 13, dy: 20 }) +
+    caja(330, 280, 300, 70, ['En cada región: líquido · engrosamiento', 'irregularidad · masas · colecciones'], { b: K.ok, s: 13, dy: 20 }), 'Barrido peritoneal por regiones');
+
+  Z['fascias-retroperitoneo'] = D('Retroperitoneo en corte transversal (clase, diap. 7–8): la fascia renal anterior (Gerota) y la posterior (Zuckerkandl) encierran el espacio perirrenal; se unen lateralmente en la fascia lateroconal. Delante queda el pararrenal anterior (páncreas, duodeno, colon) y detrás el pararrenal posterior (grasa).', 640, 320,
+    re(10, 10, 620, 28, '#1d2a31', 6) + tx(320, 29, 'peritoneo parietal posterior → cavidad peritoneal por delante', { a: 'middle', s: 12.5, c: K.mu }) +
+    re(10, 44, 620, 70, 'rgba(240,184,74,.10)', 8) + tx(24, 66, 'PARARRENAL ANTERIOR', { s: 13, w: 700, c: K.ac }) + tx(24, 84, 'páncreas · duodeno (2.ª–4.ª) · colon asc./desc.', { s: 12.5, c: K.mu }) +
+    el(470, 84, 70, 16, '#b58f6a') + tx(470, 89, 'páncreas', { a: 'middle', s: 11.5, mono: true, c: '#10181c' }) +
+    el(260, 196, 160, 66, 'rgba(201,117,125,.12)', K.rin) + el(260, 196, 52, 32, K.rin) + el(260, 196, 22, 12, K.seno) +
+    tx(160, 200, 'PERIRRENAL', { a: 'middle', s: 13, w: 700, c: K.rin }) + tx(260, 246, 'riñón · suprarrenal · grasa', { a: 'middle', s: 11, c: K.fg }) +
+    pa('M100 196 A160 66 0 0 1 420 196', null, K.az, 3) + tx(330, 124, 'Gerota (anterior)', { s: 12.5, c: K.az, w: 700 }) +
+    pa('M100 196 A160 66 0 0 0 420 196', null, K.mo, 3) +
+    pa('M420 196 Q500 210 600 150', null, K.ve, 3) + tx(520, 216, 'lateroconal', { s: 12.5, c: K.ve, w: 700 }) +
+    re(10, 270, 620, 40, 'rgba(159,176,185,.10)', 8) + tx(24, 295, 'PARARRENAL POSTERIOR: grasa hasta la pared abdominal posterior', { s: 13, w: 700, c: K.fg }) +
+    tx(60, 252, 'Zuckerkandl', { s: 12.5, c: K.mo, w: 700 }) + tx(60, 236, '(posterior)', { s: 11.5, c: K.mo }), 'Fascias y espacios retroperitoneales');
+
+  Z['colecciones-peritoneales'] = D('Patologías del peritoneo (clase de patologías, diap. 3–20): la ascitis es anecoica y separa las asas; el hemoperitoneo y la peritonitis tienen ecos; el absceso es una colección localizada de pared gruesa, con detritos, septos y a veces gas.', 640, 250,
+    us(6, 10, 152, 200, 'Ascitis', pa('M28 110 Q82 96 136 110 L136 176 Q82 190 28 176 Z', K.liq) + el(66, 140, 16, 9, '#5d6f78') + el(104, 152, 16, 9, '#5d6f78'), 'anecoica, asas flotan') +
+    us(162, 10, 152, 200, 'Hemoperitoneo', pa('M184 110 Q238 96 292 110 L292 176 Q238 190 184 176 Z', '#141b1e') + [[206, 130], [230, 160], [262, 126], [276, 158], [216, 150]].map(function (q) { return ci(q[0], q[1], 2, '#9aa8b0'); }).join('') + el(250, 150, 20, 12, '#6f7e86'), 'ecos · coágulo') +
+    us(318, 10, 152, 200, 'Peritonitis', re(340, 96, 108, 8, K.hi, 3) + pa('M340 112 Q394 104 448 112 L448 170 Q394 182 340 170 Z', '#141b1e') + ln(368, 112, 376, 170, K.hi, 1) + ln(414, 110, 420, 172, K.hi, 1) + re(340, 174, 108, 10, '#9aa8b0', 3), 'peritoneo grueso · grasa') +
+    us(474, 10, 160, 200, 'Absceso', ci(554, 140, 40, '#20282c', '#d7dde0') + ci(540, 150, 3, K.hi) + ci(566, 156, 3, K.hi) + ln(530, 130, 580, 160, K.hi, 1) + ln(538, 112, 572, 112, K.hi, 3) + ln(542, 120, 568, 120, K.hi, 2) + ln(546, 127, 564, 127, K.hi, 1), 'pared gruesa · gas'), 'Colecciones peritoneales');
+
+  Z['apendicitis-complicaciones'] = D('Signos de complicación de la apendicitis (clase de patologías, diap. 16): absceso periapendicular, líquido libre, pérdida de continuidad de la pared (perforación), plastrón y apendicolito fuera de la luz.', 640, 250,
+    us(6, 10, 152, 200, 'Absceso', ci(82, 130, 34, '#20282c', '#d7dde0') + ci(82, 130, 12, '#3b4448', '#9aa8b0'), 'colección compleja') +
+    us(162, 10, 152, 200, 'Perforación', pa('M210 130 A28 28 0 1 1 266 130', null, '#d7dde0', 5) + pa('M266 130 A28 28 0 0 1 244 156', null, '#d7dde0', 5) + flecha(290, 170, 228, 152, K.bad) + ci(238, 130, 11, '#3b4448'), 'pared discontinua') +
+    us(318, 10, 152, 200, 'Plastrón', el(394, 130, 52, 34, '#6f7e86') + ci(380, 126, 10, '#3b4448', '#d7dde0') + el(412, 140, 14, 8, '#3b4448', '#9aa8b0') + el(398, 112, 14, 7, '#3b4448', '#9aa8b0'), 'masa: apéndice + asas') +
+    us(474, 10, 160, 200, 'Apendicolito', ci(530, 120, 13, '#3b4448', '#9aa8b0') + ci(584, 136, 7, K.hi) + re(578, 143, 12, 36, '#05090b') + flecha(560, 80, 580, 124, K.ac), 'fuera de la luz'), 'Complicaciones de la apendicitis');
+
+  Z['aorta-patologia'] = D('Patología aórtica de la clase (diap. 16–26): clasificación del aneurisma por diámetro (pared externa a pared externa) y los cuatro patrones que hay que reconocer.', 640, 340,
+    us(6, 10, 152, 200, 'AAA + trombo', ci(82, 130, 40, '#9aa8b0') + ci(82, 130, 34, '#4c5a61') + ci(90, 126, 20, K.ro) + ln(42, 178, 122, 178, K.ac, 2) + tx(82, 194, '≥ 3,0 cm', { a: 'middle', s: 12, mono: true, c: K.ac }), 'trombo mural') +
+    us(162, 10, 152, 200, 'Disección', ci(238, 130, 34, '#9aa8b0') + ci(238, 130, 30, '#2a3236') + pa('M210 116 Q238 140 266 116', null, K.hi, 3) + tx(238, 112, 'falsa', { a: 'middle', s: 11, mono: true, c: K.mu }) + tx(238, 147, 'verdadera', { a: 'middle', s: 9, mono: true, c: K.ro }), 'colgajo intimal') +
+    us(318, 10, 152, 200, 'Aterosclerosis', ci(394, 120, 26, '#9aa8b0') + ci(394, 120, 22, K.ro) + pa('M374 106 Q384 98 396 100 L392 110 Q382 110 376 116 Z', K.hi) + re(376, 140, 20, 50, '#05090b'), 'placa con sombra') +
+    us(474, 10, 160, 200, 'Pseudoaneurisma', ci(524, 140, 20, K.ro) + re(540, 134, 22, 10, K.ro) + ci(590, 120, 28, K.az) + pa('M590 92 A28 28 0 0 1 590 148 A14 14 0 0 1 590 120 A14 14 0 0 0 590 92 Z', K.ro), 'yin-yang · cuello') +
+    [['&lt; 2,5', 'normal', K.ok], ['2,5–2,9', 'ectasia', K.am], ['3,0–3,9', 'pequeño', K.ac], ['4,0–4,9', 'mediano', K.ac], ['5,0–5,4', 'grande', K.bad], ['≥ 5,5', 'reparar (♂)', K.bad]].map(function (k, i) {
+      var x = 10 + i * 104;
+      return re(x, 250, 98, 40, K.fondo, 6, k[2]) + tx(x + 49, 268, k[0], { a: 'middle', s: 13, mono: true, w: 700, c: k[2] }) + tx(x + 49, 284, k[1], { a: 'middle', s: 12, c: K.fg });
+    }).join('') + tx(320, 318, 'diámetro aórtico máximo (cm)', { a: 'middle', s: 12.5, c: K.mu }), 'Patología de la aorta');
+
+  Z['vci-patologia'] = D('Patologías de la VCI (clase, diap. 28–38): trombo sin flujo y no compresible; dilatada con poca variación respiratoria; comprimida por una masa; Budd-Chiari sin flujo en las venas hepáticas; trombo tumoral con vasos dentro.', 640, 470,
+    us(6, 10, 205, 200, 'Trombosis', re(30, 110, 156, 34, K.az, 16) + re(70, 112, 80, 30, '#6f7e86', 14), 'sin flujo · no comprime') +
+    us(217, 10, 205, 200, 'Dilatación', re(244, 92, 150, 22, K.az, 11) + re(244, 128, 150, 30, K.az, 15) + tx(319, 107, 'espiración', { a: 'middle', s: 11, mono: true, c: '#0b1114' }) + tx(319, 148, 'inspiración ≈ igual', { a: 'middle', s: 11, mono: true, c: '#0b1114' }), '&gt; 2,1 cm · no colapsa') +
+    us(428, 10, 206, 200, 'Compresión', pa('M450 110 L500 110 Q530 128 560 110 L610 110 L610 146 L450 146 Z', K.az) + el(530, 92, 30, 18, '#3b4448', '#9aa8b0') + tx(530, 96, 'masa', { a: 'middle', s: 11, mono: true, c: K.fg }), 'estrechamiento focal') +
+    us(6, 240, 305, 200, 'Budd-Chiari', pa('M60 300 Q160 280 260 300 L250 400 Q160 420 70 400 Z', '#6b4a3a') + ln(100, 320, 150, 380, '#2a3236', 6, '4 6') + ln(220, 320, 170, 380, '#2a3236', 6, '4 6') + tx(158, 396, 'venas hepáticas sin flujo', { a: 'middle', s: 12, mono: true, c: K.bad }), 'hígado congestivo · ascitis') +
+    us(329, 240, 305, 200, 'Invasión tumoral', re(352, 330, 260, 40, K.az, 20) + re(380, 334, 150, 32, '#6f7e86', 14) + ln(400, 350, 440, 340, K.ro, 2) + ln(440, 340, 470, 356, K.ro, 2) + ln(470, 356, 505, 344, K.ro, 2) + el(380, 350, 36, 30, '#5d4d55') + tx(380, 300, 'tumor renal', { a: 'middle', s: 11, mono: true, c: K.mu }), 'vascularizado en Doppler'), 'Patología de la VCI');
+
+  Z['mesentericas-patologia'] = D('Arterias mesentéricas (clase, diap. 40–46): la estenosis acelera el flujo (VPS de la AMS ≥ 275 cm/s ≈ ≥ 70 %); la trombosis ocurre en el origen sobre una placa; la embolia corta el flujo de forma brusca más distal en una arteria previamente sana.', 640, 320,
+    [['Estenosis AMS', K.ac, 'VPS ≥ 275 cm/s'], ['Trombosis', K.bad, 'origen + placa'], ['Embolia', K.bad, 'corte brusco distal'], ['Aneurisma AMS', K.az, '&gt; 1,5 × calibre']].map(function (k, i) {
+      var x = 6 + i * 158, base = re(x, 10, 152, 220, K.fondo, 10, K.borde) + tx(x + 76, 30, k[0], { a: 'middle', s: 14, w: 700 }) +
+        re(x + 14, 50, 22, 160, K.ro, 8) + pa('M' + (x + 36) + ' 76 Q' + (x + 70) + ' 84 ' + (x + 78) + ' 120 L' + (x + 92) + ' 206', null, K.ro, 9) + tx(x + 25, 222, 'Ao', { a: 'middle', s: 11, mono: true, c: K.mu });
+      var extra = '';
+      if (i === 0) extra = ci(x + 46, 78, 6, K.hi) + pa('M' + (x + 60) + ' 92 l6 -10 l6 10 l6 -10 l6 10', null, K.am, 2) + tx(x + 112, 110, 'aliasing', { a: 'middle', s: 11, mono: true, c: K.am });
+      if (i === 1) extra = ci(x + 44, 78, 8, K.hi) + pa('M' + (x + 44) + ' 80 Q' + (x + 66) + ' 86 ' + (x + 72) + ' 112', null, '#6f7e86', 10) + tx(x + 112, 110, 'sin flujo', { a: 'middle', s: 11, mono: true, c: K.bad });
+      if (i === 2) extra = el(x + 82, 152, 7, 12, '#6f7e86') + pa('M' + (x + 84) + ' 166 L' + (x + 92) + ' 206', null, '#2a3236', 9) + tx(x + 118, 150, 'émbolo', { a: 'middle', s: 11, mono: true, c: K.bad });
+      if (i === 3) extra = ci(x + 82, 140, 20, K.ro) + pa('M' + (x + 72) + ' 134 a10 10 0 1 1 10 14', null, K.az, 3) + tx(x + 124, 108, 'remolino', { a: 'middle', s: 11, mono: true, c: K.az });
+      return base + extra + tx(x + 76, 246, k[2], { a: 'middle', s: 12, mono: true, c: k[1] });
+    }).join('') +
+    caja(6, 258, 628, 56, ['Isquemia: pared engrosada · sin peristaltismo · asas dilatadas · líquido libre · neumatosis', 'Una ecografía normal NO excluye la isquemia mesentérica'], { b: K.bad, s: 13, dy: 19 }), 'Patología de las arterias mesentéricas');
+
+  Z['colecciones-retroperitoneo'] = D('Patologías del retroperitoneo (clase de patologías, diap. 25–29): hematoma y absceso son colecciones heterogéneas difíciles de ver; el absceso del psoas agranda el músculo. La TC (o la RM) define el origen y la extensión.', 640, 250,
+    us(6, 10, 205, 200, 'Hematoma', pa('M60 100 Q110 84 160 104 Q176 140 150 172 Q100 186 58 164 Q44 130 60 100 Z', '#2a3236', '#7a8890') + el(100, 130, 22, 14, '#6f7e86') + ci(132, 150, 3, '#9aa8b0'), 'heterogéneo · TC de elección') +
+    us(217, 10, 205, 200, 'Absceso', ci(319, 134, 40, '#20282c', '#d7dde0') + ln(296, 120, 342, 150, K.hi, 1) + ln(300, 104, 338, 104, K.hi, 3) + ln(304, 112, 334, 112, K.hi, 2) + ci(330, 150, 3, K.hi), 'detritos · septos · gas') +
+    us(428, 10, 206, 200, 'Psoas', el(500, 140, 26, 40, '#5a4a4a') + el(566, 140, 44, 50, '#5a4a4a', '#d7dde0') + el(566, 140, 22, 26, '#20282c') + tx(500, 196, 'normal', { a: 'middle', s: 11, mono: true, c: K.ok }) + tx(566, 204, 'aumentado', { a: 'middle', s: 11, mono: true, c: K.bad }), 'colección intramuscular'), 'Colecciones retroperitoneales');
+
+  Z['adenopatias'] = D('Adenopatías retroperitoneales (clase, diap. 30): nódulos hipoecoicos, redondeados, sin hilio graso, a veces en conglomerado. Localizaciones: paraaórtica, paracava, interaortocava e ilíaca.', 640, 250,
+    us(6, 10, 205, 200, 'Ganglio normal', el(108, 122, 46, 22, '#3b4448') + el(108, 122, 20, 6, K.hi) + tx(108, 166, 'oval · hilio ecogénico', { a: 'middle', s: 11.5, mono: true, c: K.ok }), '') +
+    us(217, 10, 205, 200, 'Patológico', ci(300, 122, 26, '#20282c') + ci(342, 128, 22, '#20282c') + ci(320, 96, 18, '#20282c') + tx(319, 172, 'redondo · sin hilio', { a: 'middle', s: 11.5, mono: true, c: K.bad }), 'conglomerado') +
+    us(428, 10, 206, 200, 'Localización', ci(556, 140, 16, K.ro) + el(502, 140, 22, 14, K.az) + pa('M500 190 Q530 170 560 190 Z', '#c9d2d6') +
+      ci(588, 126, 9, '#20282c', K.ac) + ci(530, 120, 8, '#20282c', K.ac) + ci(470, 124, 8, '#20282c', K.ac) +
+      tx(598, 104, 'paraaórtica', { a: 'middle', s: 10.5, mono: true, c: K.ac }) + tx(530, 84, 'interaortocava', { a: 'middle', s: 10.5, mono: true, c: K.ac }) + tx(464, 104, 'paracava', { a: 'middle', s: 10.5, mono: true, c: K.ac }), 'pantalla: VCI a la izq. · Ao a la der.'), 'Adenopatías retroperitoneales');
+
+  Z['informe'] = D('Estructura del informe modelo de la clase (diap. 48): técnica, hallazgos por compartimento y una conclusión breve que responde a la pregunta clínica.', 640, 300,
+    caja(10, 10, 620, 50, ['TÉCNICA: convexo multifrecuencia · cortes longitudinales, transversales y oblicuos · maniobras dinámicas'], { b: K.ac, s: 13 }) +
+    flecha(320, 60, 320, 78) +
+    [['Peritoneo', 'líquido · colecciones'], ['Retroperitoneo', 'aorta · VCI'], ['Riñones', 'forma · DCM · pelvis'], ['Páncreas', 'ecogenicidad · focos'], ['Suprarrenales', 'masas'], ['Espacios RP', 'masas · colecciones']].map(function (k, i) {
+      var x = 10 + (i % 3) * 210, y = 80 + Math.floor(i / 3) * 66;
+      return re(x, y, 200, 58, '#16222a', 10, K.az) + tx(x + 100, y + 24, k[0], { a: 'middle', s: 14, w: 700 }) + tx(x + 100, y + 44, k[1], { a: 'middle', s: 12, c: K.mu });
+    }).join('') + tx(10, 76, 'HALLAZGOS', { s: 12, w: 700, c: K.az }) +
+    flecha(320, 212, 320, 230) +
+    caja(10, 232, 620, 58, ['CONCLUSIÓN: sin líquido libre intraperitoneal · sin alteraciones retroperitoneales', 'en las regiones evaluadas'], { b: K.ok, s: 13, dy: 18 }), 'Modelo de informe');
 })();

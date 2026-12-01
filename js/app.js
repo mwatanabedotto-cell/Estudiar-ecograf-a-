@@ -468,7 +468,7 @@
   var IMGL = (window.ECO && window.ECO.imgLibro) || {};
   var DIAS = (window.ECO && window.ECO.diagramas) || {};
   var FIGT = (window.ECO && window.ECO.figTemas) || {};
-  function citaFig(f) { return f.libro + ', fig. ' + f.fig + ', p. ' + f.pag; }
+  function citaFig(f) { return f.cita || (f.libro + ', fig. ' + f.fig + ', p. ' + f.pag); }
   function figuraHTML(ref) {
     var tipo = ref.split(':')[0], k = ref.slice(tipo.length + 1);
     if (tipo === 'dia' && DIAS[k]) {
@@ -488,7 +488,7 @@
     var out = '';
     if (solo === 'libro') dias = []; if (solo === 'dia') libs = [];
     if (dias.length) out += '<div class="figs-dia">' + dias.map(figuraHTML).join('') + '</div>';
-    if (libs.length) out += '<h4>Imágenes de referencia del libro</h4><div class="galeria">' + libs.map(figuraHTML).join('') + '</div>';
+    if (libs.length) out += '<h4>Imágenes de referencia</h4><div class="galeria">' + libs.map(figuraHTML).join('') + '</div>';
     return out;
   }
   function vistaAtlas() {
