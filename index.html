@@ -17,23 +17,33 @@
     <svg viewBox="0 0 40 28" width="34" height="24" aria-hidden="true"><path d="M20 26 L4 6 A20 20 0 0 1 36 6 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="13" r="3.2" fill="currentColor"/></svg>
     <span>Sonoaula</span>
   </a>
+  <button class="side-btn" id="btn-full" type="button"><span class="ico" aria-hidden="true">⛶</span> <span class="lbl">Pantalla completa</span></button>
   <nav class="side-nav">
     <span class="side-tit">Estudio</span>
-    <a href="#inicio" data-nav="inicio">Inicio</a>
-    <a href="#repaso" data-nav="repaso">Repaso del día <b id="badge-repaso" class="badge" hidden>0</b></a>
-    <a href="#atlas" data-nav="atlas">Atlas de imágenes</a>
-    <a href="#glosario" data-nav="glosario">Glosario</a>
-    <a href="#biblioteca" data-nav="biblioteca">Biblioteca</a>
+    <a href="#inicio" data-nav="inicio"><span><span class="ico" aria-hidden="true">⌂</span> Inicio</span></a>
+    <a href="#lectura" data-nav="lectura"><span><span class="ico" aria-hidden="true">🎧</span> Lectura acompañada</span></a>
+    <a href="#repaso" data-nav="repaso"><span><span class="ico" aria-hidden="true">↻</span> Repaso del día</span> <b id="badge-repaso" class="badge" hidden>0</b></a>
+    <a href="#atlas" data-nav="atlas"><span><span class="ico" aria-hidden="true">▣</span> Atlas de imágenes</span></a>
+    <a href="#glosario" data-nav="glosario"><span><span class="ico" aria-hidden="true">A</span> Glosario</span></a>
+    <a href="#biblioteca" data-nav="biblioteca"><span><span class="ico" aria-hidden="true">▤</span> Biblioteca</span></a>
     <span class="side-tit">Cursos</span>
     <div id="nav-cursos" class="nav-cursos"></div>
   </nav>
-  <button class="side-btn" id="btn-full" type="button" hidden><span aria-hidden="true">⛶</span> <span class="lbl">Pantalla completa</span></button>
   <p class="side-pie">Basado en Bates (3.ª ed.) y el ABC de la ecografía abdominal.</p>
 </aside>
 <div class="velo" id="velo" hidden></div>
 <div class="col">
   <main id="app" class="wrap"></main>
   <footer class="pie wrap">Material de estudio personal. Cada tema cita el libro y la página de donde sale.</footer>
+</div>
+<div class="lightbox" id="aviso-fs" role="dialog" aria-modal="true" aria-label="Pantalla completa" hidden>
+  <button class="lb-cerrar" aria-label="Cerrar">×</button>
+  <div class="panel aviso-fs">
+    <h3>Ver en pantalla completa</h3>
+    <p>Esta ventana no permite la pantalla completa. Abre la plataforma en su propia pestaña para verla a todo el ancho:</p>
+    <p><a class="btn pri" href="https://claude.ai/artifact/HoEoZBoKiwaZncjzgUQeCr" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a></p>
+    <p class="muted">Para tener un icono en el celular: en Chrome toca <b>⋮ → Añadir a pantalla de inicio</b>; en iPhone, en Safari, <b>Compartir → Añadir a pantalla de inicio</b>.</p>
+  </div>
 </div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagen ampliada" hidden>
   <button class="lb-cerrar" aria-label="Cerrar">×</button>

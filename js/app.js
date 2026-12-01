@@ -88,7 +88,7 @@
     lec = null;
     var r = ruta();
     document.querySelectorAll('[data-nav]').forEach(function (a) {
-      a.classList.toggle('on', a.dataset.nav === r.vista);
+      a.classList.toggle('on', a.dataset.nav === r.vista || (r.vista === 'curso' && r.tab === 'lectura' && a.dataset.nav === 'lectura'));
     });
     actualizarBadge();
     if (r.vista === 'curso') vistaCurso(r.curso, r.tab);
@@ -96,6 +96,7 @@
     else if (r.vista === 'glosario') vistaGlosario();
     else if (r.vista === 'biblioteca') vistaBiblioteca();
     else if (r.vista === 'atlas') vistaAtlas();
+    else if (r.vista === 'lectura') { var ult = (S.lecPref && S.lecPref.curso) || (CURSOS[0] && CURSOS[0].id); location.replace('#' + ult + '-lectura'); return; }
     else vistaInicio();
     pintarNavCursos(r);
     cerrarMenu();
@@ -635,6 +636,7 @@
   function vozElegida() { var vs = voces(), n = prefs().voz; return vs.filter(function (v) { return v.name === n; })[0] || vs.filter(function (v) { return /es-(419|MX|US|BO|AR|CO|CL|PE)/i.test(v.lang); })[0] || vs[0] || null; }
 
   function vistaLectura(c) {
+    prefs().curso = c.id; guardar();
     var lista = temasCurso(c);
     S.lectura = S.lectura || {};
     var i = Math.min(S.lectura[c.id] || 0, lista.length - 1);
@@ -762,25 +764,25 @@
   }
 
   /* ---------- Pantalla completa ---------- */
-  var btnFull = document.getElementById('btn-full');
+  var btnFull = document.getElementById('btn-full'), avisoFS = document.getElementById('aviso-fs');
   var raizFS = document.documentElement;
-  var puedeFS = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   function enFS() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function etiquetaFS() { if (btnFull) btnFull.querySelector('.lbl').textContent = enFS() ? 'Salir de pantalla completa' : 'Pantalla completa'; }
-  if (btnFull && puedeFS) {
-    btnFull.hidden = false;
+  function mostrarAvisoFS() { if (avisoFS) { cerrarMenu(); avisoFS.hidden = false; } }
+  if (btnFull) {
     btnFull.addEventListener('click', function () {
       try {
-        if (enFS()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
-        else {
-          var r = (raizFS.requestFullscreen || raizFS.webkitRequestFullscreen).call(raizFS);
-          if (r && r.catch) r.catch(function () { btnFull.hidden = true; });
-        }
-      } catch (e) { btnFull.hidden = true; }
+        if (enFS()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+        var pedir = raizFS.requestFullscreen || raizFS.webkitRequestFullscreen;
+        if (!pedir || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { mostrarAvisoFS(); return; }
+        var r = pedir.call(raizFS);
+        if (r && r.catch) r.catch(mostrarAvisoFS);
+      } catch (e) { mostrarAvisoFS(); }
     });
     document.addEventListener('fullscreenchange', etiquetaFS);
     document.addEventListener('webkitfullscreenchange', etiquetaFS);
   }
+  if (avisoFS) avisoFS.addEventListener('click', function (e) { if (e.target === avisoFS || e.target.closest('.lb-cerrar')) avisoFS.hidden = true; });
 
   window.addEventListener('hashchange', render);
   render();

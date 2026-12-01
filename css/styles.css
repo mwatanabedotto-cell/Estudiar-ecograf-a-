@@ -320,3 +320,9 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
   .lec-play { min-width: 0; flex: 1; padding-inline: 8px; }
   .lec-opts { gap: 6px 10px; }
 }
+
+.side-nav .ico { display: inline-block; width: 1.4em; text-align: center; color: var(--accent); font-family: var(--f-mono); }
+.side-btn .ico { color: var(--accent); font-size: 1.1rem; }
+.side .side-btn { margin: 0 2px; }
+.aviso-fs { max-width: 480px; place-self: center; }
+.aviso-fs p { margin: 0; }
