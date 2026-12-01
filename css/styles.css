@@ -326,3 +326,16 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
 .side .side-btn { margin: 0 2px; }
 .aviso-fs { max-width: 480px; place-self: center; }
 .aviso-fs p { margin: 0; }
+
+/* Lectura dentro del temario */
+.lec-mini { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; padding: 4px 0 6px; font-size: 0.9rem; }
+.tema-body .lec-texto { display: grid; gap: 12px; min-width: 0; }
+.tema-body .lec-texto ul, .tema-body .lec-texto ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 5px; }
+.lec-barra { position: fixed; left: var(--side-w); right: 0; bottom: 0; border-radius: 14px 14px 0 0; border-bottom: 0;
+  padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); z-index: 18; }
+.lec-cab { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.lec-titulo { font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lec-cab .btn.sm { min-height: 36px; min-width: 36px; padding: 4px 8px; }
+body.con-lector .col { padding-bottom: 190px; }
+@media (max-width: 900px) { .lec-barra { left: 0; } }
+@media (max-width: 480px) { .lec-cab .progreso { display: none; } .lec-opts label:nth-child(2) { display: none; } }

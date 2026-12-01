@@ -21,7 +21,6 @@
   <nav class="side-nav">
     <span class="side-tit">Estudio</span>
     <a href="#inicio" data-nav="inicio"><span><span class="ico" aria-hidden="true">⌂</span> Inicio</span></a>
-    <a href="#lectura" data-nav="lectura"><span><span class="ico" aria-hidden="true">🎧</span> Lectura acompañada</span></a>
     <a href="#repaso" data-nav="repaso"><span><span class="ico" aria-hidden="true">↻</span> Repaso del día</span> <b id="badge-repaso" class="badge" hidden>0</b></a>
     <a href="#atlas" data-nav="atlas"><span><span class="ico" aria-hidden="true">▣</span> Atlas de imágenes</span></a>
     <a href="#glosario" data-nav="glosario"><span><span class="ico" aria-hidden="true">A</span> Glosario</span></a>
@@ -35,6 +34,21 @@
 <div class="col">
   <main id="app" class="wrap"></main>
   <footer class="pie wrap">Material de estudio personal. Cada tema cita el libro y la página de donde sale.</footer>
+</div>
+<div class="lec-barra" id="lec-barra" role="toolbar" aria-label="Lectura acompañada" hidden>
+  <div class="lec-cab"><span class="lec-ico" aria-hidden="true">🎧</span><span class="lec-titulo" id="lec-titulo"></span><span class="progreso" id="lec-prog"></span><button class="btn sm ghost" data-act="lec-cerrar" aria-label="Cerrar la lectura">✕</button></div>
+  <div class="lec-ctrl">
+    <button class="btn sm ghost" data-act="lec-tema" data-d="-1" aria-label="Tema anterior" title="Tema anterior">⏮</button>
+    <button class="btn sm ghost" data-act="lec-frase" data-d="-1" aria-label="Frase anterior" title="Frase anterior">⏪</button>
+    <button class="btn pri lec-play" data-act="lec-play" id="lec-play">▶ Escuchar</button>
+    <button class="btn sm ghost" data-act="lec-frase" data-d="1" aria-label="Frase siguiente" title="Frase siguiente">⏩</button>
+    <button class="btn sm ghost" data-act="lec-tema" data-d="1" aria-label="Tema siguiente" title="Tema siguiente">⏭</button>
+  </div>
+  <div class="lec-opts">
+    <label>Velocidad <select id="lec-rate"></select></label>
+    <label>Voz <select id="lec-voz"></select></label>
+    <label><input type="checkbox" id="lec-auto"> Seguir al siguiente tema</label>
+  </div>
 </div>
 <div class="lightbox" id="aviso-fs" role="dialog" aria-modal="true" aria-label="Pantalla completa" hidden>
   <button class="lb-cerrar" aria-label="Cerrar">×</button>

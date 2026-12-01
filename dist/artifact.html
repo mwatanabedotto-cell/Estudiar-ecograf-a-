@@ -332,6 +332,19 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
 .side .side-btn { margin: 0 2px; }
 .aviso-fs { max-width: 480px; place-self: center; }
 .aviso-fs p { margin: 0; }
+
+/* Lectura dentro del temario */
+.lec-mini { display: flex; gap: 8px 12px; align-items: center; flex-wrap: wrap; padding: 4px 0 6px; font-size: 0.9rem; }
+.tema-body .lec-texto { display: grid; gap: 12px; min-width: 0; }
+.tema-body .lec-texto ul, .tema-body .lec-texto ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 5px; }
+.lec-barra { position: fixed; left: var(--side-w); right: 0; bottom: 0; border-radius: 14px 14px 0 0; border-bottom: 0;
+  padding: 10px max(14px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); z-index: 18; }
+.lec-cab { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.lec-titulo { font-weight: 700; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lec-cab .btn.sm { min-height: 36px; min-width: 36px; padding: 4px 8px; }
+body.con-lector .col { padding-bottom: 190px; }
+@media (max-width: 900px) { .lec-barra { left: 0; } }
+@media (max-width: 480px) { .lec-cab .progreso { display: none; } .lec-opts label:nth-child(2) { display: none; } }
 </style>
 <button class="menu-btn" id="menu-btn" aria-label="Abrir menú" aria-controls="side" aria-expanded="false"><span></span><span></span><span></span></button>
 <aside class="side" id="side" aria-label="Menú principal">
@@ -343,7 +356,6 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
   <nav class="side-nav">
     <span class="side-tit">Estudio</span>
     <a href="#inicio" data-nav="inicio"><span><span class="ico" aria-hidden="true">⌂</span> Inicio</span></a>
-    <a href="#lectura" data-nav="lectura"><span><span class="ico" aria-hidden="true">🎧</span> Lectura acompañada</span></a>
     <a href="#repaso" data-nav="repaso"><span><span class="ico" aria-hidden="true">↻</span> Repaso del día</span> <b id="badge-repaso" class="badge" hidden>0</b></a>
     <a href="#atlas" data-nav="atlas"><span><span class="ico" aria-hidden="true">▣</span> Atlas de imágenes</span></a>
     <a href="#glosario" data-nav="glosario"><span><span class="ico" aria-hidden="true">A</span> Glosario</span></a>
@@ -357,6 +369,21 @@ li.lec-activo, p.lec-activo, h4.lec-activo, tr.lec-activo, figcaption.lec-activo
 <div class="col">
   <main id="app" class="wrap"></main>
   <footer class="pie wrap">Material de estudio personal. Cada tema cita el libro y la página de donde sale.</footer>
+</div>
+<div class="lec-barra" id="lec-barra" role="toolbar" aria-label="Lectura acompañada" hidden>
+  <div class="lec-cab"><span class="lec-ico" aria-hidden="true">🎧</span><span class="lec-titulo" id="lec-titulo"></span><span class="progreso" id="lec-prog"></span><button class="btn sm ghost" data-act="lec-cerrar" aria-label="Cerrar la lectura">✕</button></div>
+  <div class="lec-ctrl">
+    <button class="btn sm ghost" data-act="lec-tema" data-d="-1" aria-label="Tema anterior" title="Tema anterior">⏮</button>
+    <button class="btn sm ghost" data-act="lec-frase" data-d="-1" aria-label="Frase anterior" title="Frase anterior">⏪</button>
+    <button class="btn pri lec-play" data-act="lec-play" id="lec-play">▶ Escuchar</button>
+    <button class="btn sm ghost" data-act="lec-frase" data-d="1" aria-label="Frase siguiente" title="Frase siguiente">⏩</button>
+    <button class="btn sm ghost" data-act="lec-tema" data-d="1" aria-label="Tema siguiente" title="Tema siguiente">⏭</button>
+  </div>
+  <div class="lec-opts">
+    <label>Velocidad <select id="lec-rate"></select></label>
+    <label>Voz <select id="lec-voz"></select></label>
+    <label><input type="checkbox" id="lec-auto"> Seguir al siguiente tema</label>
+  </div>
 </div>
 <div class="lightbox" id="aviso-fs" role="dialog" aria-modal="true" aria-label="Pantalla completa" hidden>
   <button class="lb-cerrar" aria-label="Cerrar">×</button>
@@ -2788,8 +2815,7 @@ ECO.curso({
     return { vista: h };
   }
   function render() {
-    if (typeof detenerVoz === 'function') detenerVoz();
-    lec = null;
+    if (typeof cerrarLector === 'function') cerrarLector();
     var r = ruta();
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       a.classList.toggle('on', a.dataset.nav === r.vista || (r.vista === 'curso' && r.tab === 'lectura' && a.dataset.nav === 'lectura'));
@@ -2800,7 +2826,7 @@ ECO.curso({
     else if (r.vista === 'glosario') vistaGlosario();
     else if (r.vista === 'biblioteca') vistaBiblioteca();
     else if (r.vista === 'atlas') vistaAtlas();
-    else if (r.vista === 'lectura') { var ult = (S.lecPref && S.lecPref.curso) || (CURSOS[0] && CURSOS[0].id); location.replace('#' + ult + '-lectura'); return; }
+    else if (r.vista === 'lectura') { var ult = (S.lecPref && S.lecPref.curso) || (CURSOS[0] && CURSOS[0].id); location.replace('#' + ult); return; }
     else vistaInicio();
     pintarNavCursos(r);
     cerrarMenu();
@@ -2837,7 +2863,7 @@ ECO.curso({
           '<p class="lead">Cuatro cursos organizados según sus criterios de evaluación. Cada criterio tiene su temario, tarjetas de repaso espaciado y preguntas con explicación. El dominio de cada curso se calcula con el mismo peso que usa la evaluación.</p>' +
           '<div class="row">' +
             '<a class="btn pri" href="#repaso">Repasar hoy' + (pend ? ' · ' + pend + ' tarjetas' : '') + '</a>' +
-            '<a class="btn ghost" href="#' + (CURSOS[0] ? CURSOS[0].id : 'inicio') + '-lectura">🎧 Lectura acompañada</a>' +
+            '<a class="btn ghost" href="#' + (CURSOS[0] ? CURSOS[0].id : 'inicio') + '">🎧 Escuchar el temario</a>' +
           '</div>' +
         '</div>' +
         '<div class="scan" aria-hidden="true"><canvas id="bmode" width="640" height="480"></canvas>' +
@@ -2901,7 +2927,7 @@ ECO.curso({
   }
 
   /* ---------- Vista curso ---------- */
-  var TABS = [['temario', 'Temario'], ['lectura', 'Lectura acompañada'], ['tarjetas', 'Tarjetas'], ['preguntas', 'Preguntas'], ['simulacro', 'Simulacro']];
+  var TABS = [['temario', 'Temario'], ['tarjetas', 'Tarjetas'], ['preguntas', 'Preguntas'], ['simulacro', 'Simulacro']];
   function vistaCurso(c, tab) {
     if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'temario';
     var cab =
@@ -2916,7 +2942,6 @@ ECO.curso({
     if (tab === 'tarjetas') iniciarTarjetas(c, 'todos', 'pendientes');
     if (tab === 'preguntas') iniciarPreguntas(c, 'todos', false);
     if (tab === 'simulacro') pantallaSimulacro(c);
-    if (tab === 'lectura') vistaLectura(c);
   }
 
   function temario(c) {
@@ -2928,7 +2953,7 @@ ECO.curso({
         '<div class="dom">dominio ' + pct(p) + '%<div class="bar' + (p >= 0.8 ? ' ok' : '') + '" style="width:90px;margin-top:6px"><i style="width:' + pct(p) + '%"></i></div></div></header>' +
         (cr.temas || []).map(function (t) {
           return '<details class="tema" data-tema="' + t.id + '"><summary>' + esc(t.titulo) + (S.leidos[t.id] ? '<span class="chk">✓ estudiado</span>' : '') + '</summary>' +
-            '<div class="tema-body">' + t.html + figurasTema(c, t) +
+            '<div class="tema-body">' + cabeceraLectura(t) + '<div class="lec-texto">' + t.html + figurasTema(c, t) + '</div>' + repasoTema(c, t, cr) +
             (t.fuente ? '<p class="fuente">Fuente: ' + esc(t.fuente) + '</p>' : '') +
             '<div class="notas"><label for="n-' + t.id + '">Mis notas</label><textarea id="n-' + t.id + '" data-nota="' + t.id + '" placeholder="Apuntes de clase, dudas, páginas del libro…">' + esc(S.notas[t.id] || '') + '</textarea></div>' +
             '<div class="row"><button class="btn sm' + (S.leidos[t.id] ? '' : ' pri') + '" data-act="leido" data-id="' + t.id + '">' + (S.leidos[t.id] ? 'Marcar como pendiente' : 'Marcar como estudiado') + '</button>' +
@@ -3241,7 +3266,7 @@ ECO.curso({
   var confirmarBorrado = false;
   app.addEventListener('click', function (e) {
     var segEl = e.target.closest('.lec-seg');
-    if (segEl && lec && !e.target.closest('[data-act], a, button')) { var k = +segEl.dataset.seg; if (VOZ) leerDesde(k); else { lec.s = k; marcarSeg(k); progresoLectura(); } return; }
+    if (segEl && lec && segEl.tagName !== 'SUMMARY' && !e.target.closest('[data-act], a, button, figure')) { var k = +segEl.dataset.seg; if (VOZ) leerDesde(k); else { lec.s = k; marcarSeg(k); progresoLectura(); } return; }
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'ampliar') { ampliar(b.dataset.ref); return; }
@@ -3290,10 +3315,6 @@ ECO.curso({
   });
   app.addEventListener('change', function (e) {
     var id = e.target.id;
-    if (id === 'lec-tema') { var sonaba = lec && lec.sonando; cargarTemaLectura(+e.target.value); if (sonaba) leerDesde(0); return; }
-    if (id === 'lec-rate') { prefs().rate = +e.target.value; guardar(); if (lec && lec.sonando) leerDesde(lec.s); return; }
-    if (id === 'lec-voz') { prefs().voz = e.target.value; guardar(); if (lec && lec.sonando) leerDesde(lec.s); return; }
-    if (id === 'lec-auto') { prefs().auto = e.target.checked; guardar(); return; }
     if (id === 'f-crit-t' || id === 'f-modo') iniciarTarjetas(ses.curso, document.getElementById('f-crit-t').value, document.getElementById('f-modo').value);
     else if (id === 'f-crit-p' || id === 'f-falladas') iniciarPreguntas(ses.curso, document.getElementById('f-crit-p').value, document.getElementById('f-falladas').checked);
   });
@@ -3303,7 +3324,7 @@ ECO.curso({
     S.notas[id] = e.target.value; clearTimeout(tNota); tNota = setTimeout(guardar, 400);
   });
   document.addEventListener('keydown', function (e) {
-    if (lec && e.key === ' ' && !/^(input|textarea|select|button)$/i.test(e.target.tagName)) { e.preventDefault(); accionLectura('lec-play', {}); return; }
+    if (lec && e.key === ' ' && !/^(input|textarea|select|button|summary)$/i.test(e.target.tagName)) { e.preventDefault(); accionLectura('lec-play', {}); return; }
     if (!ses || (ses.tipo !== 'tarjetas' && ses.tipo !== 'repaso')) return;
     var tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
     if (!document.getElementById('fc')) return;
@@ -3311,9 +3332,10 @@ ECO.curso({
     else if (ses.vuelta && /^[1-4]$/.test(e.key)) calificar(+e.key - 1);
   });
 
-  /* ---------- Lectura acompañada: lectura guiada con voz, resaltado y repaso ---------- */
+  /* ---------- Lectura acompañada (dentro del temario): voz, resaltado y repaso ---------- */
   var VOZ = ('speechSynthesis' in window) ? window.speechSynthesis : null;
   var lec = null, lecTok = 0, lecTimer = null;
+  var barra = document.getElementById('lec-barra');
   function prefs() { S.lecPref = S.lecPref || {}; if (!S.lecPref.rate) S.lecPref.rate = 1; if (S.lecPref.auto === undefined) S.lecPref.auto = true; return S.lecPref; }
   function temasCurso(c) { var a = []; c.criterios.forEach(function (cr) { (cr.temas || []).forEach(function (t) { a.push({ cr: cr, t: t }); }); }); return a; }
   var DICCION = [
@@ -3331,105 +3353,84 @@ ECO.curso({
     [/(\d)\s?°/g, '$1 grados'], [/·/g, ', '], [/[«»"]/g, '']
   ];
   function diccion(s) { DICCION.forEach(function (r) { s = s.replace(r[0], r[1]); }); return s.replace(/\s+/g, ' ').trim(); }
-  function trozos(s) { // frases cortas: más fiable en Android y mejor ritmo
+  function trozos(s) {
     var out = [], partes = s.match(/[^.;:!?]+[.;:!?]*/g) || [s];
     partes.forEach(function (p) { p = p.trim(); if (!p) return; if (out.length && (out[out.length - 1] + ' ' + p).length < 160) out[out.length - 1] += ' ' + p; else out.push(p); });
     return out;
   }
   function voces() { return VOZ ? VOZ.getVoices().filter(function (v) { return /^es/i.test(v.lang); }) : []; }
   function vozElegida() { var vs = voces(), n = prefs().voz; return vs.filter(function (v) { return v.name === n; })[0] || vs.filter(function (v) { return /es-(419|MX|US|BO|AR|CO|CL|PE)/i.test(v.lang); })[0] || vs[0] || null; }
-
-  function vistaLectura(c) {
-    prefs().curso = c.id; guardar();
-    var lista = temasCurso(c);
-    S.lectura = S.lectura || {};
-    var i = Math.min(S.lectura[c.id] || 0, lista.length - 1);
-    var cont = document.getElementById('cuerpo');
-    cont.innerHTML =
-      '<div class="lec">' +
-        '<div class="lec-intro panel"><div class="row" style="justify-content:space-between;align-items:flex-start"><div class="stack" style="gap:4px"><h3>Lectura acompañada</h3>' +
-        '<p class="muted" style="font-size:.95rem">La plataforma te lee cada tema en voz alta y resalta la frase que escuchas. Al final de cada tema hay un repaso rápido con tarjetas; puedes seguir automáticamente al siguiente tema. Toca cualquier frase para leer desde ahí.</p></div></div>' +
-        (VOZ ? '' : '<p class="perla"><b>Sin voz</b>Este navegador no permite leer en voz alta. Puedes usar igualmente la lectura guiada tema por tema.</p>') +
-        '<label class="lec-sel"><span class="eyebrow">Tema</span><select id="lec-tema" aria-label="Tema">' + c.criterios.map(function (cr) {
-          return '<optgroup label="' + cr.peso + '% · ' + esc(cr.titulo) + '">' + (cr.temas || []).map(function (t) { var k = lista.findIndex(function (x) { return x.t === t; }); return '<option value="' + k + '"' + (k === i ? ' selected' : '') + '>' + (S.leidos[t.id] ? '✓ ' : '') + esc(t.titulo) + '</option>'; }).join('') + '</optgroup>';
-        }).join('') + '</select></label></div>' +
-        '<article class="lec-hoja" id="lec-hoja"></article>' +
-        '<div class="lec-barra" role="toolbar" aria-label="Controles de lectura">' +
-          '<div class="lec-ctrl">' +
-            '<button class="btn sm ghost" data-act="lec-tema" data-d="-1" aria-label="Tema anterior" title="Tema anterior">⏮</button>' +
-            '<button class="btn sm ghost" data-act="lec-frase" data-d="-1" aria-label="Frase anterior" title="Frase anterior">⏪</button>' +
-            '<button class="btn pri lec-play" data-act="lec-play" id="lec-play"' + (VOZ ? '' : ' disabled') + '>▶ Escuchar</button>' +
-            '<button class="btn sm ghost" data-act="lec-frase" data-d="1" aria-label="Frase siguiente" title="Frase siguiente">⏩</button>' +
-            '<button class="btn sm ghost" data-act="lec-tema" data-d="1" aria-label="Tema siguiente" title="Tema siguiente">⏭</button>' +
-          '</div>' +
-          '<div class="lec-opts">' +
-            '<label>Velocidad <select id="lec-rate">' + [0.8, 0.9, 1, 1.15, 1.3, 1.5].map(function (r) { return '<option value="' + r + '"' + (r === prefs().rate ? ' selected' : '') + '>' + String(r).replace('.', ',') + '×</option>'; }).join('') + '</select></label>' +
-            (VOZ ? '<label>Voz <select id="lec-voz"></select></label>' : '') +
-            '<label><input type="checkbox" id="lec-auto"' + (prefs().auto ? ' checked' : '') + '> Seguir al siguiente tema</label>' +
-            '<span class="progreso" id="lec-prog"></span>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    lec = { curso: c, lista: lista, i: i, segs: [], s: 0, sonando: false };
-    llenarVoces();
-    cargarTemaLectura(i);
-  }
   function llenarVoces() {
     var sel = document.getElementById('lec-voz'); if (!sel) return;
     var vs = voces(), elegida = vozElegida();
     sel.innerHTML = vs.length ? vs.map(function (v) { return '<option' + (elegida && v.name === elegida.name ? ' selected' : '') + '>' + esc(v.name) + '</option>'; }).join('') : '<option>Voz del sistema</option>';
   }
   if (VOZ) VOZ.onvoiceschanged = llenarVoces;
+  if (barra) {
+    var r0 = document.getElementById('lec-rate');
+    if (r0) r0.innerHTML = [0.8, 0.9, 1, 1.15, 1.3, 1.5].map(function (r) { return '<option value="' + r + '"' + (r === prefs().rate ? ' selected' : '') + '>' + String(r).replace('.', ',') + '×</option>'; }).join('');
+    var a0 = document.getElementById('lec-auto'); if (a0) a0.checked = prefs().auto;
+    llenarVoces();
+  }
 
-  function cargarTemaLectura(i) {
-    detenerVoz();
-    if (!lec) return;
-    i = Math.max(0, Math.min(i, lec.lista.length - 1));
-    lec.i = i; lec.s = 0; S.lectura[lec.curso.id] = i; guardar();
-    var it = lec.lista[i], hoja = document.getElementById('lec-hoja');
-    var sel = document.getElementById('lec-tema'); if (sel) sel.value = String(i);
-    var tarjetas = shuffle(lec.curso.tarjetas.filter(function (x) { return x.c === it.cr.id; })).slice(0, 2);
-    hoja.innerHTML = '<span class="eyebrow">' + it.cr.peso + '% · ' + esc(it.cr.titulo) + ' · tema ' + (i + 1) + ' de ' + lec.lista.length + '</span>' +
-      '<h2 class="lec-h">' + esc(it.t.titulo) + '</h2>' +
-      '<div class="tema-body lec-texto" id="lec-texto">' + it.t.html + figurasTema(lec.curso, it.t) + '</div>' +
-      (it.t.fuente ? '<p class="fuente">Fuente: ' + esc(it.t.fuente) + '</p>' : '') +
-      (tarjetas.length ? '<div class="lec-repaso"><h3>Repaso rápido</h3>' + tarjetas.map(function (x, k) {
-        return '<div class="lec-card"><p class="lec-q" data-rq="' + k + '"><b>Pregunta:</b> ' + x.f + '</p><p class="lec-a" id="lec-a' + k + '" hidden><b>Respuesta:</b> ' + x.r + '</p><button class="btn sm" data-act="lec-ver" data-k="' + k + '">Mostrar respuesta</button></div>';
-      }).join('') + '</div>' : '') +
-      '<div class="row lec-fin"><button class="btn" data-act="lec-tema" data-d="1">Siguiente tema →</button></div>';
-    // Segmentos legibles en orden del documento
-    var sel2 = 'h2.lec-h, .lec-texto > p, .lec-texto > ul > li, .lec-texto > ol > li, .lec-texto h4, .lec-texto .perla, .lec-texto tbody tr, .lec-texto .figs-dia figcaption, .lec-q, .lec-a';
-    lec.segs = [];
-    hoja.querySelectorAll(sel2).forEach(function (el) {
+  // Repaso rápido que se añade al final de cada tema del temario
+  function repasoTema(c, t, cr) {
+    var cs = shuffle(c.tarjetas.filter(function (x) { return x.c === cr.id; })).slice(0, 2);
+    if (!cs.length) return '';
+    return '<div class="lec-repaso"><h4>Repaso rápido</h4>' + cs.map(function (x, k) {
+      return '<div class="lec-card"><p class="lec-q"><b>Pregunta:</b> ' + x.f + '</p><p class="lec-a" hidden><b>Respuesta:</b> ' + x.r + '</p><button class="btn sm" data-act="lec-ver">Mostrar respuesta</button></div>';
+    }).join('') + '</div>';
+  }
+  function cabeceraLectura(t) {
+    return '<div class="lec-mini">' +
+      '<button class="btn sm pri" data-act="lec-iniciar" data-tema="' + t.id + '"' + (VOZ ? '' : ' disabled') + '>🎧 Escuchar este tema</button>' +
+      '<span class="muted">' + (VOZ ? 'Mientras escuchas, toca cualquier frase para leer desde ahí.' : 'Este navegador no permite la lectura en voz alta.') + '</span></div>';
+  }
+
+  var SEG_SEL = '.lec-texto > p, .lec-texto > ul > li, .lec-texto > ol > li, .lec-texto h4, .lec-texto .perla, .lec-texto tbody tr, .lec-texto .figs-dia figcaption, .lec-q, .lec-a';
+  function prepararTema(c, temaId) {
+    var lista = temasCurso(c), i = lista.findIndex(function (x) { return x.t.id === temaId; });
+    if (i < 0) return false;
+    var det = document.querySelector('details.tema[data-tema="' + temaId + '"]'); if (!det) return false;
+    det.open = true;
+    document.querySelectorAll('.lec-seg').forEach(function (el) { el.classList.remove('lec-seg', 'lec-activo', 'lec-hecho'); delete el.dataset.seg; });
+    var segs = [];
+    var titulo = det.querySelector('summary');
+    var cand = [titulo].concat(Array.prototype.slice.call(det.querySelectorAll(SEG_SEL)));
+    cand.forEach(function (el) {
       var txt;
-      if (el.tagName === 'TR') txt = Array.prototype.map.call(el.cells, function (td) { return td.textContent; }).join('. ');
+      if (el === titulo) txt = 'Tema: ' + lista[i].t.titulo;
+      else if (el.tagName === 'TR') txt = Array.prototype.map.call(el.cells, function (td) { return td.textContent; }).join('. ');
       else if (el.tagName === 'FIGCAPTION') txt = 'Esquema. ' + el.textContent.replace(/^Esquema\s*/, '');
       else if (el.classList.contains('perla')) txt = el.textContent.replace(/^(\S+)/, '$1. ');
       else txt = el.textContent;
       var seg = { el: el, frases: trozos(diccion(txt)) };
-      if (el.classList.contains('lec-q')) seg.pausa = 3500; // tiempo para pensar la respuesta
+      if (el.classList.contains('lec-q')) seg.pausa = 3500;
       if (el.classList.contains('lec-a')) seg.alEmpezar = function () { el.hidden = false; var b = el.parentNode.querySelector('[data-act="lec-ver"]'); if (b) b.hidden = true; };
-      if (seg.frases.length) { el.classList.add('lec-seg'); el.dataset.seg = lec.segs.length; lec.segs.push(seg); }
+      if (seg.frases.length) { el.classList.add('lec-seg'); el.dataset.seg = segs.length; segs.push(seg); }
     });
-    marcarSeg(-1); progresoLectura();
-    window.scrollTo(0, 0);
+    lec = { curso: c, lista: lista, i: i, segs: segs, s: 0, sonando: false };
+    if (barra) { barra.hidden = false; document.body.classList.add('con-lector'); document.getElementById('lec-titulo').textContent = lista[i].t.titulo; }
+    progresoLectura();
+    return true;
   }
+  function cerrarLector() { detenerVoz(); document.querySelectorAll('.lec-seg').forEach(function (el) { el.classList.remove('lec-seg', 'lec-activo', 'lec-hecho'); }); lec = null; if (barra) barra.hidden = true; document.body.classList.remove('con-lector'); }
   function progresoLectura() {
-    var p = document.getElementById('lec-prog'); if (!p || !lec) return;
-    p.textContent = 'Tema ' + (lec.i + 1) + '/' + lec.lista.length + ' · frase ' + Math.min(lec.s + 1, lec.segs.length) + '/' + lec.segs.length;
+    if (!lec) return;
+    var p = document.getElementById('lec-prog'); if (p) p.textContent = 'Tema ' + (lec.i + 1) + '/' + lec.lista.length + ' · frase ' + Math.min(lec.s + 1, lec.segs.length) + '/' + lec.segs.length;
     var b = document.getElementById('lec-play'); if (b) b.textContent = lec.sonando ? '⏸ Pausa' : '▶ Escuchar';
   }
   function marcarSeg(k) {
     if (!lec) return;
     lec.segs.forEach(function (sg, j) { sg.el.classList.toggle('lec-activo', j === k); sg.el.classList.toggle('lec-hecho', k >= 0 && j < k); });
     var sg = lec.segs[k];
-    if (sg) { var r = sg.el.getBoundingClientRect(); if (r.top < 70 || r.bottom > window.innerHeight - 150) sg.el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    if (sg) { var r = sg.el.getBoundingClientRect(); if (r.top < 80 || r.bottom > window.innerHeight - 170) sg.el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
   }
   function detenerVoz() { lecTok++; clearTimeout(lecTimer); if (VOZ) VOZ.cancel(); if (lec) { lec.sonando = false; progresoLectura(); } }
   function leerDesde(k) {
     if (!lec || !VOZ) return;
     detenerVoz();
-    lec.sonando = true; lec.s = k;
+    lec.sonando = true; lec.s = Math.max(0, k);
     var tok = lecTok;
     (function paso() {
       if (tok !== lecTok || !lec) return;
@@ -3449,23 +3450,45 @@ ECO.curso({
       })();
     })();
   }
+  function irATema(d, leer) {
+    if (!lec) return;
+    var j = lec.i + d; if (j < 0 || j >= lec.lista.length) return;
+    var c = lec.curso, anterior = document.querySelector('details.tema[data-tema="' + lec.lista[lec.i].t.id + '"]');
+    if (anterior) anterior.open = false;
+    detenerVoz();
+    if (prepararTema(c, lec.lista[j].t.id)) {
+      var det = document.querySelector('details.tema[data-tema="' + lec.lista[j].t.id + '"]');
+      if (det) det.scrollIntoView({ block: 'start' });
+      if (leer) leerDesde(0);
+    }
+  }
   function finTema() {
     var it = lec.lista[lec.i];
-    S.leidos[it.t.id] = S.leidos[it.t.id] || Date.now(); guardar();
+    if (!S.leidos[it.t.id]) {
+      S.leidos[it.t.id] = Date.now(); guardar();
+      var sum = document.querySelector('details.tema[data-tema="' + it.t.id + '"] summary');
+      if (sum && !sum.querySelector('.chk')) sum.insertAdjacentHTML('beforeend', '<span class="chk">✓ estudiado</span>');
+    }
     lec.sonando = false; marcarSeg(lec.segs.length); progresoLectura();
     if (prefs().auto && lec.i < lec.lista.length - 1) {
       var tok = lecTok;
-      lecTimer = setTimeout(function () { if (tok !== lecTok || !lec) return; cargarTemaLectura(lec.i + 1); leerDesde(0); }, 1500);
+      lecTimer = setTimeout(function () { if (tok !== lecTok || !lec) return; irATema(1, true); }, 1500);
     }
   }
   function accionLectura(act, b) {
+    if (act === 'lec-iniciar') { var c = ruta().curso; if (c && prepararTema(c, b.dataset.tema)) leerDesde(0); return true; }
+    if (act === 'lec-ver') { var a = b.parentNode.querySelector('.lec-a'); if (a) a.hidden = false; b.hidden = true; return true; }
+    if (act === 'lec-cerrar') { cerrarLector(); return true; }
     if (!lec) return false;
     if (act === 'lec-play') { if (lec.sonando) detenerVoz(); else leerDesde(lec.s >= lec.segs.length ? 0 : lec.s); return true; }
     if (act === 'lec-frase') { var k = Math.max(0, Math.min(lec.segs.length - 1, lec.s + (+b.dataset.d))); if (lec.sonando) leerDesde(k); else { lec.s = k; marcarSeg(k); progresoLectura(); } return true; }
-    if (act === 'lec-tema') { var sonaba = lec.sonando; cargarTemaLectura(lec.i + (+b.dataset.d)); if (sonaba) leerDesde(0); return true; }
-    if (act === 'lec-ver') { var a = document.getElementById('lec-a' + b.dataset.k); if (a) a.hidden = false; b.hidden = true; return true; }
+    if (act === 'lec-tema') { irATema(+b.dataset.d, lec.sonando); return true; }
     return false;
   }
+  if (barra) barra.addEventListener('click', function (e) { var b = e.target.closest('[data-act]'); if (b) accionLectura(b.dataset.act, b); });
+  if (barra) barra.addEventListener('change', function (e) {
+    var id = e.target.id;
+  });
 
   /* ---------- Pantalla completa ---------- */
   var btnFull = document.getElementById('btn-full'), avisoFS = document.getElementById('aviso-fs');
