@@ -24,7 +24,7 @@ vesicular < 2 mm en Bates y < 3 mm en el ABC), se muestran ambas.
 
 ## Imágenes
 
-- **Esquemas anatómicos propios** (`contenido/diagramas.js`, SVG): orientación, artefactos, ondas Doppler, Couinaud,
+- **Esquemas propios** (`contenido/diagramas.js` y `contenido/diagramas2.js`, SVG): uno al inicio de cada tema (57 en total): orientación, artefactos, ondas Doppler, Couinaud,
   porta hepatis, páncreas y sus vasos, niveles de obstrucción biliar, riñón, hidronefrosis, suprarrenales, aorta,
   pared intestinal, FAST y medición del aneurisma.
 - **Figuras de los libros** (`contenido/figuras-libro.js`): solo pies y citas. Las imágenes tienen derechos de autor y

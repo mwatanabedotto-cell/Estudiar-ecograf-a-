@@ -222,7 +222,7 @@
         '<div class="dom">dominio ' + pct(p) + '%<div class="bar' + (p >= 0.8 ? ' ok' : '') + '" style="width:90px;margin-top:6px"><i style="width:' + pct(p) + '%"></i></div></div></header>' +
         (cr.temas || []).map(function (t) {
           return '<details class="tema" data-tema="' + t.id + '"><summary>' + esc(t.titulo) + (S.leidos[t.id] ? '<span class="chk">✓ estudiado</span>' : '') + '</summary>' +
-            '<div class="tema-body">' + cabeceraLectura(t) + '<div class="lec-texto">' + t.html + figurasTema(c, t) + '</div>' + repasoTema(c, t, cr) +
+            '<div class="tema-body">' + cabeceraLectura(t) + '<div class="lec-texto">' + figurasTema(c, t, 'dia') + t.html + figurasTema(c, t, 'libro') + '</div>' + repasoTema(c, t, cr) +
             (t.fuente ? '<p class="fuente">Fuente: ' + esc(t.fuente) + '</p>' : '') +
             '<div class="notas"><label for="n-' + t.id + '">Mis notas</label><textarea id="n-' + t.id + '" data-nota="' + t.id + '" placeholder="Apuntes de clase, dudas, páginas del libro…">' + esc(S.notas[t.id] || '') + '</textarea></div>' +
             '<div class="row"><button class="btn sm' + (S.leidos[t.id] ? '' : ' pri') + '" data-act="leido" data-id="' + t.id + '">' + (S.leidos[t.id] ? 'Marcar como pendiente' : 'Marcar como estudiado') + '</button>' +
@@ -481,11 +481,12 @@
     }
     return '';
   }
-  function figurasTema(c, t) {
+  function figurasTema(c, t, solo) {
     var refs = FIGT[c.id + '|' + t.titulo]; if (!refs || !refs.length) return '';
     var dias = refs.filter(function (r) { return r.indexOf('dia:') === 0; });
     var libs = refs.filter(function (r) { return r.indexOf('libro:') === 0; });
     var out = '';
+    if (solo === 'libro') dias = []; if (solo === 'dia') libs = [];
     if (dias.length) out += '<div class="figs-dia">' + dias.map(figuraHTML).join('') + '</div>';
     if (libs.length) out += '<h4>Imágenes de referencia del libro</h4><div class="galeria">' + libs.map(figuraHTML).join('') + '</div>';
     return out;
