@@ -80,7 +80,7 @@
   function ruta() {
     var h = (location.hash || '#inicio').slice(1) || 'inicio';
     var partes = h.split('-');
-    if (porId[partes[0]]) return { vista: 'curso', curso: porId[partes[0]], tab: partes[1] || 'temario' };
+    if (porId[partes[0]]) return { vista: 'curso', curso: porId[partes[0]], tab: partes[1] || 'temario', extra: partes.slice(2).join('-') };
     return { vista: h };
   }
   function render() {
@@ -90,7 +90,7 @@
       a.classList.toggle('on', a.dataset.nav === r.vista || (r.vista === 'curso' && r.tab === 'lectura' && a.dataset.nav === 'lectura'));
     });
     actualizarBadge();
-    if (r.vista === 'curso') vistaCurso(r.curso, r.tab);
+    if (r.vista === 'curso') vistaCurso(r.curso, r.tab, r.extra);
     else if (r.vista === 'repaso') vistaRepaso();
     else if (r.vista === 'glosario') vistaGlosario();
     else if (r.vista === 'biblioteca') vistaBiblioteca();
@@ -197,7 +197,11 @@
 
   /* ---------- Vista curso ---------- */
   var TABS = [['temario', 'Temario'], ['tarjetas', 'Tarjetas'], ['preguntas', 'Preguntas'], ['simulacro', 'Simulacro']];
-  function vistaCurso(c, tab) {
+  var MAZOS = (window.ECO && window.ECO.diapositivas) || {};
+  function tabsDe(c) { return MAZOS[c.id] ? TABS.concat([['diapositivas', 'Diapositivas']]) : TABS; }
+  var temaAbrir = null;
+  function vistaCurso(c, tab, extra) {
+    var TABS = tabsDe(c);
     if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'temario';
     var cab =
       '<section class="chead"><span class="eyebrow">' + esc(c.codigo) + ' · dominio ' + pct(puntajeCurso(c)) + '%</span><h1>' + esc(c.titulo) + '</h1>' +
@@ -208,9 +212,58 @@
     var cuerpo = '';
     if (tab === 'temario') cuerpo = temario(c);
     app.innerHTML = cab + '<section id="cuerpo" class="stack">' + cuerpo + '</section>';
+    var tOn = app.querySelector('.tabs a.on'); if (tOn) tOn.parentNode.scrollLeft = tOn.offsetLeft - tOn.parentNode.offsetLeft - 16;
     if (tab === 'tarjetas') iniciarTarjetas(c, 'todos', 'pendientes');
     if (tab === 'preguntas') iniciarPreguntas(c, 'todos', false);
     if (tab === 'simulacro') pantallaSimulacro(c);
+    if (tab === 'diapositivas') vistaDiapositivas(c, extra);
+    if (tab === 'temario' && temaAbrir) {
+      var id = temaAbrir; temaAbrir = null;
+      setTimeout(function () { var d = document.querySelector('details.tema[data-tema="' + id + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 0);
+    }
+  }
+
+  /* ---------- Diapositivas de clase ---------- */
+  var DIAPO_RUTA = (window.ECO && window.ECO.diapoRuta) || '';
+  var diapo = { curso: null, m: 0, n: 0 };
+  function temaPorTitulo(c, tit) { var r = null; c.criterios.forEach(function (cr) { (cr.temas || []).forEach(function (t) { if (t.titulo === tit) r = t; }); }); return r; }
+  function primeraDiapo(c, tit) {
+    var r = null; (MAZOS[c.id] || []).forEach(function (m) { if (r) return; m.diap.forEach(function (d, i) { if (!r && d[1] === tit) r = m.id + '-' + (i + 1); }); });
+    return r;
+  }
+  function archivoDiapo(m, n, mini) { return DIAPO_RUTA + (mini ? 't/' : '') + m.id + '-' + (n < 10 ? '0' : '') + n + '.jpg'; }
+  function vistaDiapositivas(c, extra) {
+    var mazos = MAZOS[c.id]; if (!mazos) return;
+    if (diapo.curso !== c.id) diapo = { curso: c.id, m: 0, n: 0 };
+    if (extra) { var pe = extra.split('-'), mi = mazos.findIndex(function (m) { return m.id === pe[0]; }); if (mi >= 0) { diapo.m = mi; diapo.n = Math.max(0, Math.min(mazos[mi].diap.length - 1, (+pe[1] || 1) - 1)); } }
+    pintarDiapo(c);
+  }
+  function pintarDiapo(c) {
+    var cuerpo = document.getElementById('cuerpo'); if (!cuerpo) return;
+    var mazos = MAZOS[c.id], m = mazos[diapo.m], d = m.diap[diapo.n], n = diapo.n + 1, t = d[1] ? temaPorTitulo(c, d[1]) : null;
+    var img = DIAPO_RUTA ? '<img src="' + archivoDiapo(m, n) + '" alt="' + esc(m.cita + ', diapositiva ' + n + ': ' + d[0]) + '">' :
+      '<div class="diapo-sin"><b>' + esc(d[0]) + '</b><span>Las imágenes de las diapositivas solo están en la versión privada de la plataforma.</span></div>';
+    cuerpo.innerHTML =
+      '<div class="row diapo-mazos">' + mazos.map(function (x, i) { return '<button class="btn sm' + (i === diapo.m ? ' pri' : '') + '" data-act="diapo-mazo" data-m="' + i + '">' + esc(x.cita) + ' <span class="muted mono">(' + x.diap.length + ')</span></button>'; }).join('') + '</div>' +
+      '<section class="panel diapo-visor">' +
+        '<p class="eyebrow">' + esc(m.titulo) + ' · ' + esc(m.autor) + '</p>' +
+        '<figure class="diapo-img"' + (DIAPO_RUTA ? ' data-act="diapo-ampliar"' : '') + '>' + img + '</figure>' +
+        '<div class="diapo-ctrl"><button class="btn" data-act="diapo-ir" data-d="-1"' + (diapo.n === 0 ? ' disabled' : '') + ' aria-label="Diapositiva anterior">← Anterior</button>' +
+        '<div class="diapo-tit"><span class="mono">Diap. ' + n + ' / ' + m.diap.length + '</span><b>' + esc(d[0]) + '</b></div>' +
+        '<button class="btn" data-act="diapo-ir" data-d="1"' + (diapo.n === m.diap.length - 1 ? ' disabled' : '') + ' aria-label="Diapositiva siguiente">Siguiente →</button></div>' +
+        (t ? '<p class="diapo-tema">Se estudia en el tema <a href="#' + c.id + '-temario" data-act="ir-tema" data-tema="' + t.id + '">' + esc(t.titulo) + ' →</a></p>' : '') +
+        '<p class="muted" style="font-size:.85rem">Usa las flechas ← → del teclado para pasar de diapositiva. Cita: ' + esc(m.cita) + ', diap. ' + n + '.</p>' +
+      '</section>' +
+      '<section class="diapo-grid">' + m.diap.map(function (x, i) {
+        return '<button class="diapo-mini' + (i === diapo.n ? ' on' : '') + '" data-act="diapo-sel" data-n="' + i + '">' +
+          (DIAPO_RUTA ? '<img src="' + archivoDiapo(m, i + 1, true) + '" alt="" loading="lazy">' : '') +
+          '<span><b class="mono">' + (i + 1) + '</b> ' + esc(x[0]) + '</span></button>';
+      }).join('') + '</section>';
+    var on = cuerpo.querySelector('.diapo-mini.on'); if (on && on.scrollIntoView && diapo.n > 0) on.scrollIntoView({ block: 'nearest' });
+  }
+  function moverDiapo(d) {
+    var c = ruta().curso, m = MAZOS[c.id][diapo.m], j = diapo.n + d; if (j < 0 || j >= m.diap.length) return;
+    diapo.n = j; history.replaceState(null, '', '#' + c.id + '-diapositivas-' + m.id + '-' + (j + 1)); pintarDiapo(c);
   }
 
   function temario(c) {
@@ -226,7 +279,8 @@
             (t.fuente ? '<p class="fuente">Fuente: ' + esc(t.fuente) + '</p>' : '') +
             '<div class="notas"><label for="n-' + t.id + '">Mis notas</label><textarea id="n-' + t.id + '" data-nota="' + t.id + '" placeholder="Apuntes de clase, dudas, páginas del libro…">' + esc(S.notas[t.id] || '') + '</textarea></div>' +
             '<div class="row"><button class="btn sm' + (S.leidos[t.id] ? '' : ' pri') + '" data-act="leido" data-id="' + t.id + '">' + (S.leidos[t.id] ? 'Marcar como pendiente' : 'Marcar como estudiado') + '</button>' +
-            '<a class="btn sm ghost" href="#' + c.id + '-tarjetas" data-act="ir-crit" data-crit="' + cr.id + '">Tarjetas de este criterio</a></div>' +
+            '<a class="btn sm ghost" href="#' + c.id + '-tarjetas" data-act="ir-crit" data-crit="' + cr.id + '">Tarjetas de este criterio</a>' +
+            (primeraDiapo(c, t.titulo) ? '<a class="btn sm ghost" href="#' + c.id + '-diapositivas-' + primeraDiapo(c, t.titulo) + '">Ver las diapositivas de clase</a>' : '') + '</div>' +
             '</div></details>';
         }).join('') +
       '</article>';
@@ -528,7 +582,7 @@
     nav.innerHTML = CURSOS.map(function (c) {
       var activo = r.vista === 'curso' && r.curso === c;
       return '<a href="#' + c.id + '" class="nav-curso' + (activo ? ' on' : '') + '"><span class="nc-tit">' + esc(c.corto) + '</span><span class="nc-pct mono">' + pct(puntajeCurso(c)) + '%</span><span class="nc-bar"><i style="width:' + pct(puntajeCurso(c)) + '%"></i></span></a>' +
-        (activo ? '<div class="nav-sub">' + TABS.map(function (t) { return '<a href="#' + c.id + '-' + t[0] + '" class="' + (r.tab === t[0] || (t[0] === 'temario' && !TABS.some(function (x) { return x[0] === r.tab; })) ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>' : '');
+        (activo ? '<div class="nav-sub">' + tabsDe(c).map(function (t) { return '<a href="#' + c.id + '-' + t[0] + '" class="' + (r.tab === t[0] || (t[0] === 'temario' && !tabsDe(c).some(function (x) { return x[0] === r.tab; })) ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>' : '');
     }).join('');
   }
 
@@ -540,6 +594,11 @@
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'ampliar') { ampliar(b.dataset.ref); return; }
+    if (act === 'diapo-ir') { moverDiapo(+b.dataset.d); return; }
+    if (act === 'diapo-sel') { moverDiapo(+b.dataset.n - diapo.n); window.scrollTo(0, 0); return; }
+    if (act === 'diapo-mazo') { var cc = ruta().curso; diapo.m = +b.dataset.m; diapo.n = 0; history.replaceState(null, '', '#' + cc.id + '-diapositivas-' + MAZOS[cc.id][diapo.m].id + '-1'); pintarDiapo(cc); return; }
+    if (act === 'diapo-ampliar') { var im = b.querySelector('img'); if (im && lb) { lb.querySelector('.lb-cont').innerHTML = '<img src="' + im.getAttribute('src') + '" alt="">'; lb.querySelector('.lb-pie').textContent = im.alt; lb.hidden = false; } return; }
+    if (act === 'ir-tema') { temaAbrir = b.dataset.tema; return; }
     if (act.indexOf('lec-') === 0 && accionLectura(act, b)) return;
     if (act === 'voltear') { ses.vuelta = true; pintarTarjeta(); }
     else if (act === 'calif') calificar(+b.dataset.g);
@@ -594,6 +653,7 @@
     S.notas[id] = e.target.value; clearTimeout(tNota); tNota = setTimeout(guardar, 400);
   });
   document.addEventListener('keydown', function (e) {
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.querySelector('.diapo-visor') && (!lb || lb.hidden) && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); moverDiapo(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (lec && e.key === ' ' && !/^(input|textarea|select|button|summary)$/i.test(e.target.tagName)) { e.preventDefault(); accionLectura('lec-play', {}); return; }
     if (!ses || (ses.tipo !== 'tarjetas' && ses.tipo !== 'repaso')) return;
     var tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input' || tag === 'select') return;

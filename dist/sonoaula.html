@@ -353,6 +353,27 @@ body.con-lector .col { padding-bottom: 190px; }
 /* Plantilla de informe (material de clase) */
 .informe { background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 14px 18px; margin: 12px 0; font-size: .97rem; }
 .informe p { margin: .4em 0; }
+/* Visor de diapositivas de clase */
+.diapo-mazos { flex-wrap: wrap; }
+.diapo-visor { display: flex; flex-direction: column; gap: 12px; }
+.diapo-visor .eyebrow { margin: 0; }
+.diapo-img { margin: 0; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; display: grid; place-items: center; cursor: zoom-in; }
+.diapo-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.diapo-sin { display: flex; flex-direction: column; gap: 8px; padding: 24px; text-align: center; color: var(--muted, #9fb0b9); cursor: default; }
+.diapo-sin b { color: var(--fg, #dbe3e7); font-size: 1.2rem; }
+.diapo-ctrl { display: flex; align-items: center; gap: 10px; }
+.diapo-tit { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.diapo-tit .mono { font-size: .8rem; color: var(--accent); }
+.diapo-tema { margin: 0; }
+.diapo-tema a { color: var(--accent); font-weight: 600; }
+.diapo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.diapo-mini { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--panel); border: 1px solid var(--line, #33434c); border-radius: 10px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.diapo-mini img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; }
+.diapo-mini span { font-size: .8rem; line-height: 1.25; }
+.diapo-mini b { color: var(--accent); margin-right: 4px; }
+.diapo-mini.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 600px) { .diapo-ctrl .btn { padding-inline: 10px; } .diapo-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
+@media (max-width: 600px) { .tabs { gap: 0; } .tabs a { padding: 10px 8px; font-size: .95rem; } }
 </style>
 </head>
 <body>
@@ -1246,6 +1267,50 @@ window.ECO.figTemas = {
   'abd3|Patología de las arterias mesentéricas (clase)': ['dia:mesentericas-patologia', 'libro:c-resumen-vascular'],
   'abd3|Modelo de informe ecográfico (clase)': ['dia:informe']
 };
+</script>
+<script>
+/* Diapositivas de clase por curso: título de cada diapositiva y el tema del temario que la desarrolla.
+   Las imágenes de las diapositivas NO están en este repositorio (es público): solo se publican junto a la
+   versión privada de la plataforma (scripts/construir.mjs --diapositivas). Sin ellas, el visor muestra los títulos. */
+window.ECO = window.ECO || { cursos: [] };
+(function () {
+  var PER = 'Cavidad peritoneal: compartimentos y recesos (clase)', RET = 'Retroperitoneo: fascias y compartimentos (clase)',
+    PRO = 'Protocolo de evaluación peritoneal (clase)', VAS = 'Vasos abdominales normales', AO = 'Patología de la aorta (clase)',
+    VCI = 'Patología de la vena cava inferior (clase)', MES = 'Patología de las arterias mesentéricas (clase)', INF = 'Modelo de informe ecográfico (clase)',
+    PPE = 'Patologías del peritoneo (clase)', APE = 'Apendicitis y enfermedad inflamatoria', PRE = 'Patologías del retroperitoneo (clase)';
+  window.ECO.diapositivas = {
+    abd3: [
+      { id: 'per', titulo: 'Ecografía Abdominal III · Peritoneo', cita: 'Clase Peritoneo', autor: 'Dra. Mildred Ericka Kubatz La Madrid', diap: [
+        ['Portada', null],
+        ['Peritoneo y cavidad peritoneal', PER], ['Organización de la cavidad peritoneal', PER], ['Anatomía ecográfica del peritoneo por regiones', PER],
+        ['Recesos hepatorrenal (Morison) y esplenorrenal', PER], ['Fondo de saco de Douglas y canales paracólicos', PER],
+        ['Retroperitoneo', RET], ['Fascias y compartimentos retroperitoneales', RET],
+        ['Protocolo práctico: preparación del paciente', PRO], ['Evaluación sistemática por regiones', PRO],
+        ['Ecografía de la aorta, la VCI y las arterias mesentéricas', VAS], ['Ubicación y relaciones de los vasos', VAS], ['Valores de referencia en adultos', VAS],
+        ['Patologías de la aorta, la VCI y las arterias mesentéricas', AO], ['Patologías de la arteria aorta abdominal', AO], ['Tabla de patologías aórticas', AO],
+        ['Aneurisma de la aorta abdominal', AO], ['Aneurisma: infografía', AO], ['Disección aórtica', AO], ['Disección: imágenes', AO], ['Disección: infografía', AO],
+        ['Aterosclerosis', AO], ['Aterosclerosis: imágenes', AO], ['Trombosis aórtica', AO], ['Pseudoaneurisma de la aorta abdominal', AO], ['Pseudoaneurisma: infografía', AO],
+        ['Patologías de la vena cava inferior', VCI], ['Tabla de patologías de la VCI', VCI], ['Trombosis de la VCI', VCI], ['Trombosis de la VCI: imagen', VCI],
+        ['Dilatación de la VCI', VCI], ['Dilatación de la VCI: imagen', VCI], ['Compresión extrínseca de la VCI', VCI], ['Compresión extrínseca: imagen', VCI],
+        ['Síndrome de Budd-Chiari', VCI], ['Budd-Chiari: imagen', VCI], ['Invasión tumoral de la VCI', VCI], ['Invasión tumoral: imagen', VCI],
+        ['Patologías de las arterias mesentéricas', MES], ['Tabla de patologías mesentéricas', MES], ['Estenosis de la AMS', MES], ['Estenosis de la AMI', MES],
+        ['Oclusión trombótica mesentérica', MES], ['Embolia mesentérica', MES], ['Aneurisma de la AMS', MES], ['Isquemia mesentérica', MES],
+        ['Resumen: aorta, VCI y arterias mesentéricas', MES], ['Modelo de informe ecográfico', INF]
+      ] },
+      { id: 'pat', titulo: 'Patologías del peritoneo y del retroperitoneo', cita: 'Clase Patologías', autor: 'Dra. Mildred Ericka Kubatz La Madrid', diap: [
+        ['Portada', null], ['Patologías del peritoneo', PPE],
+        ['Ascitis', PPE], ['Ascitis: imágenes', PPE], ['Líquido libre periesplénico y hepatorrenal', PPE],
+        ['Hemoperitoneo', PPE], ['Hemoperitoneo: imágenes', PPE], ['Hemoperitoneo: imágenes', PPE],
+        ['Apendicitis', APE], ['Signos ecográficos de apendicitis', APE], ['Apéndice no compresible y aumentado', APE], ['Signo de la diana o donut', APE],
+        ['Signo del apendicolito', APE], ['Hiperemia apendicular', APE], ['Resumen de la apendicitis', APE], ['Signos de complicación', APE],
+        ['Peritonitis', PPE], ['Peritonitis: ecografía y TC', PPE], ['Caso: endometrioma infectado y peritonitis difusa', PPE], ['Absceso intraperitoneal', PPE],
+        ['Carcinomatosis peritoneal', PPE], ['Carcinomatosis: ecografía y TC', PPE], ['Enfermedad inflamatoria del mesenterio', PPE],
+        ['Patologías del retroperitoneo', PRE], ['Hematoma retroperitoneal', PRE], ['Absceso retroperitoneal', PRE], ['Absceso del músculo psoas', PRE],
+        ['Absceso del psoas: imágenes', PRE], ['Masas retroperitoneales', PRE], ['Adenopatías retroperitoneales', PRE], ['Cierre', null]
+      ] }
+    ]
+  };
+})();
 </script>
 <script>
 ECO.curso({
@@ -3688,7 +3753,7 @@ ECO.curso({
   function ruta() {
     var h = (location.hash || '#inicio').slice(1) || 'inicio';
     var partes = h.split('-');
-    if (porId[partes[0]]) return { vista: 'curso', curso: porId[partes[0]], tab: partes[1] || 'temario' };
+    if (porId[partes[0]]) return { vista: 'curso', curso: porId[partes[0]], tab: partes[1] || 'temario', extra: partes.slice(2).join('-') };
     return { vista: h };
   }
   function render() {
@@ -3698,7 +3763,7 @@ ECO.curso({
       a.classList.toggle('on', a.dataset.nav === r.vista || (r.vista === 'curso' && r.tab === 'lectura' && a.dataset.nav === 'lectura'));
     });
     actualizarBadge();
-    if (r.vista === 'curso') vistaCurso(r.curso, r.tab);
+    if (r.vista === 'curso') vistaCurso(r.curso, r.tab, r.extra);
     else if (r.vista === 'repaso') vistaRepaso();
     else if (r.vista === 'glosario') vistaGlosario();
     else if (r.vista === 'biblioteca') vistaBiblioteca();
@@ -3805,7 +3870,11 @@ ECO.curso({
 
   /* ---------- Vista curso ---------- */
   var TABS = [['temario', 'Temario'], ['tarjetas', 'Tarjetas'], ['preguntas', 'Preguntas'], ['simulacro', 'Simulacro']];
-  function vistaCurso(c, tab) {
+  var MAZOS = (window.ECO && window.ECO.diapositivas) || {};
+  function tabsDe(c) { return MAZOS[c.id] ? TABS.concat([['diapositivas', 'Diapositivas']]) : TABS; }
+  var temaAbrir = null;
+  function vistaCurso(c, tab, extra) {
+    var TABS = tabsDe(c);
     if (!TABS.some(function (t) { return t[0] === tab; })) tab = 'temario';
     var cab =
       '<section class="chead"><span class="eyebrow">' + esc(c.codigo) + ' · dominio ' + pct(puntajeCurso(c)) + '%</span><h1>' + esc(c.titulo) + '</h1>' +
@@ -3816,9 +3885,58 @@ ECO.curso({
     var cuerpo = '';
     if (tab === 'temario') cuerpo = temario(c);
     app.innerHTML = cab + '<section id="cuerpo" class="stack">' + cuerpo + '</section>';
+    var tOn = app.querySelector('.tabs a.on'); if (tOn) tOn.parentNode.scrollLeft = tOn.offsetLeft - tOn.parentNode.offsetLeft - 16;
     if (tab === 'tarjetas') iniciarTarjetas(c, 'todos', 'pendientes');
     if (tab === 'preguntas') iniciarPreguntas(c, 'todos', false);
     if (tab === 'simulacro') pantallaSimulacro(c);
+    if (tab === 'diapositivas') vistaDiapositivas(c, extra);
+    if (tab === 'temario' && temaAbrir) {
+      var id = temaAbrir; temaAbrir = null;
+      setTimeout(function () { var d = document.querySelector('details.tema[data-tema="' + id + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }, 0);
+    }
+  }
+
+  /* ---------- Diapositivas de clase ---------- */
+  var DIAPO_RUTA = (window.ECO && window.ECO.diapoRuta) || '';
+  var diapo = { curso: null, m: 0, n: 0 };
+  function temaPorTitulo(c, tit) { var r = null; c.criterios.forEach(function (cr) { (cr.temas || []).forEach(function (t) { if (t.titulo === tit) r = t; }); }); return r; }
+  function primeraDiapo(c, tit) {
+    var r = null; (MAZOS[c.id] || []).forEach(function (m) { if (r) return; m.diap.forEach(function (d, i) { if (!r && d[1] === tit) r = m.id + '-' + (i + 1); }); });
+    return r;
+  }
+  function archivoDiapo(m, n, mini) { return DIAPO_RUTA + (mini ? 't/' : '') + m.id + '-' + (n < 10 ? '0' : '') + n + '.jpg'; }
+  function vistaDiapositivas(c, extra) {
+    var mazos = MAZOS[c.id]; if (!mazos) return;
+    if (diapo.curso !== c.id) diapo = { curso: c.id, m: 0, n: 0 };
+    if (extra) { var pe = extra.split('-'), mi = mazos.findIndex(function (m) { return m.id === pe[0]; }); if (mi >= 0) { diapo.m = mi; diapo.n = Math.max(0, Math.min(mazos[mi].diap.length - 1, (+pe[1] || 1) - 1)); } }
+    pintarDiapo(c);
+  }
+  function pintarDiapo(c) {
+    var cuerpo = document.getElementById('cuerpo'); if (!cuerpo) return;
+    var mazos = MAZOS[c.id], m = mazos[diapo.m], d = m.diap[diapo.n], n = diapo.n + 1, t = d[1] ? temaPorTitulo(c, d[1]) : null;
+    var img = DIAPO_RUTA ? '<img src="' + archivoDiapo(m, n) + '" alt="' + esc(m.cita + ', diapositiva ' + n + ': ' + d[0]) + '">' :
+      '<div class="diapo-sin"><b>' + esc(d[0]) + '</b><span>Las imágenes de las diapositivas solo están en la versión privada de la plataforma.</span></div>';
+    cuerpo.innerHTML =
+      '<div class="row diapo-mazos">' + mazos.map(function (x, i) { return '<button class="btn sm' + (i === diapo.m ? ' pri' : '') + '" data-act="diapo-mazo" data-m="' + i + '">' + esc(x.cita) + ' <span class="muted mono">(' + x.diap.length + ')</span></button>'; }).join('') + '</div>' +
+      '<section class="panel diapo-visor">' +
+        '<p class="eyebrow">' + esc(m.titulo) + ' · ' + esc(m.autor) + '</p>' +
+        '<figure class="diapo-img"' + (DIAPO_RUTA ? ' data-act="diapo-ampliar"' : '') + '>' + img + '</figure>' +
+        '<div class="diapo-ctrl"><button class="btn" data-act="diapo-ir" data-d="-1"' + (diapo.n === 0 ? ' disabled' : '') + ' aria-label="Diapositiva anterior">← Anterior</button>' +
+        '<div class="diapo-tit"><span class="mono">Diap. ' + n + ' / ' + m.diap.length + '</span><b>' + esc(d[0]) + '</b></div>' +
+        '<button class="btn" data-act="diapo-ir" data-d="1"' + (diapo.n === m.diap.length - 1 ? ' disabled' : '') + ' aria-label="Diapositiva siguiente">Siguiente →</button></div>' +
+        (t ? '<p class="diapo-tema">Se estudia en el tema <a href="#' + c.id + '-temario" data-act="ir-tema" data-tema="' + t.id + '">' + esc(t.titulo) + ' →</a></p>' : '') +
+        '<p class="muted" style="font-size:.85rem">Usa las flechas ← → del teclado para pasar de diapositiva. Cita: ' + esc(m.cita) + ', diap. ' + n + '.</p>' +
+      '</section>' +
+      '<section class="diapo-grid">' + m.diap.map(function (x, i) {
+        return '<button class="diapo-mini' + (i === diapo.n ? ' on' : '') + '" data-act="diapo-sel" data-n="' + i + '">' +
+          (DIAPO_RUTA ? '<img src="' + archivoDiapo(m, i + 1, true) + '" alt="" loading="lazy">' : '') +
+          '<span><b class="mono">' + (i + 1) + '</b> ' + esc(x[0]) + '</span></button>';
+      }).join('') + '</section>';
+    var on = cuerpo.querySelector('.diapo-mini.on'); if (on && on.scrollIntoView && diapo.n > 0) on.scrollIntoView({ block: 'nearest' });
+  }
+  function moverDiapo(d) {
+    var c = ruta().curso, m = MAZOS[c.id][diapo.m], j = diapo.n + d; if (j < 0 || j >= m.diap.length) return;
+    diapo.n = j; history.replaceState(null, '', '#' + c.id + '-diapositivas-' + m.id + '-' + (j + 1)); pintarDiapo(c);
   }
 
   function temario(c) {
@@ -3834,7 +3952,8 @@ ECO.curso({
             (t.fuente ? '<p class="fuente">Fuente: ' + esc(t.fuente) + '</p>' : '') +
             '<div class="notas"><label for="n-' + t.id + '">Mis notas</label><textarea id="n-' + t.id + '" data-nota="' + t.id + '" placeholder="Apuntes de clase, dudas, páginas del libro…">' + esc(S.notas[t.id] || '') + '</textarea></div>' +
             '<div class="row"><button class="btn sm' + (S.leidos[t.id] ? '' : ' pri') + '" data-act="leido" data-id="' + t.id + '">' + (S.leidos[t.id] ? 'Marcar como pendiente' : 'Marcar como estudiado') + '</button>' +
-            '<a class="btn sm ghost" href="#' + c.id + '-tarjetas" data-act="ir-crit" data-crit="' + cr.id + '">Tarjetas de este criterio</a></div>' +
+            '<a class="btn sm ghost" href="#' + c.id + '-tarjetas" data-act="ir-crit" data-crit="' + cr.id + '">Tarjetas de este criterio</a>' +
+            (primeraDiapo(c, t.titulo) ? '<a class="btn sm ghost" href="#' + c.id + '-diapositivas-' + primeraDiapo(c, t.titulo) + '">Ver las diapositivas de clase</a>' : '') + '</div>' +
             '</div></details>';
         }).join('') +
       '</article>';
@@ -4136,7 +4255,7 @@ ECO.curso({
     nav.innerHTML = CURSOS.map(function (c) {
       var activo = r.vista === 'curso' && r.curso === c;
       return '<a href="#' + c.id + '" class="nav-curso' + (activo ? ' on' : '') + '"><span class="nc-tit">' + esc(c.corto) + '</span><span class="nc-pct mono">' + pct(puntajeCurso(c)) + '%</span><span class="nc-bar"><i style="width:' + pct(puntajeCurso(c)) + '%"></i></span></a>' +
-        (activo ? '<div class="nav-sub">' + TABS.map(function (t) { return '<a href="#' + c.id + '-' + t[0] + '" class="' + (r.tab === t[0] || (t[0] === 'temario' && !TABS.some(function (x) { return x[0] === r.tab; })) ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>' : '');
+        (activo ? '<div class="nav-sub">' + tabsDe(c).map(function (t) { return '<a href="#' + c.id + '-' + t[0] + '" class="' + (r.tab === t[0] || (t[0] === 'temario' && !tabsDe(c).some(function (x) { return x[0] === r.tab; })) ? 'on' : '') + '">' + t[1] + '</a>'; }).join('') + '</div>' : '');
     }).join('');
   }
 
@@ -4148,6 +4267,11 @@ ECO.curso({
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act;
     if (act === 'ampliar') { ampliar(b.dataset.ref); return; }
+    if (act === 'diapo-ir') { moverDiapo(+b.dataset.d); return; }
+    if (act === 'diapo-sel') { moverDiapo(+b.dataset.n - diapo.n); window.scrollTo(0, 0); return; }
+    if (act === 'diapo-mazo') { var cc = ruta().curso; diapo.m = +b.dataset.m; diapo.n = 0; history.replaceState(null, '', '#' + cc.id + '-diapositivas-' + MAZOS[cc.id][diapo.m].id + '-1'); pintarDiapo(cc); return; }
+    if (act === 'diapo-ampliar') { var im = b.querySelector('img'); if (im && lb) { lb.querySelector('.lb-cont').innerHTML = '<img src="' + im.getAttribute('src') + '" alt="">'; lb.querySelector('.lb-pie').textContent = im.alt; lb.hidden = false; } return; }
+    if (act === 'ir-tema') { temaAbrir = b.dataset.tema; return; }
     if (act.indexOf('lec-') === 0 && accionLectura(act, b)) return;
     if (act === 'voltear') { ses.vuelta = true; pintarTarjeta(); }
     else if (act === 'calif') calificar(+b.dataset.g);
@@ -4202,6 +4326,7 @@ ECO.curso({
     S.notas[id] = e.target.value; clearTimeout(tNota); tNota = setTimeout(guardar, 400);
   });
   document.addEventListener('keydown', function (e) {
+    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && document.querySelector('.diapo-visor') && (!lb || lb.hidden) && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); moverDiapo(e.key === 'ArrowLeft' ? -1 : 1); return; }
     if (lec && e.key === ' ' && !/^(input|textarea|select|button|summary)$/i.test(e.target.tagName)) { e.preventDefault(); accionLectura('lec-play', {}); return; }
     if (!ses || (ses.tipo !== 'tarjetas' && ses.tipo !== 'repaso')) return;
     var tag = (e.target.tagName || '').toLowerCase(); if (tag === 'textarea' || tag === 'input' || tag === 'select') return;

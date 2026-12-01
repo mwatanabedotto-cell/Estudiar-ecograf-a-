@@ -342,3 +342,24 @@ body.con-lector .col { padding-bottom: 190px; }
 /* Plantilla de informe (material de clase) */
 .informe { background: var(--panel); border: 1px dashed var(--accent); border-radius: 12px; padding: 14px 18px; margin: 12px 0; font-size: .97rem; }
 .informe p { margin: .4em 0; }
+/* Visor de diapositivas de clase */
+.diapo-mazos { flex-wrap: wrap; }
+.diapo-visor { display: flex; flex-direction: column; gap: 12px; }
+.diapo-visor .eyebrow { margin: 0; }
+.diapo-img { margin: 0; background: #000; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; display: grid; place-items: center; cursor: zoom-in; }
+.diapo-img img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.diapo-sin { display: flex; flex-direction: column; gap: 8px; padding: 24px; text-align: center; color: var(--muted, #9fb0b9); cursor: default; }
+.diapo-sin b { color: var(--fg, #dbe3e7); font-size: 1.2rem; }
+.diapo-ctrl { display: flex; align-items: center; gap: 10px; }
+.diapo-tit { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.diapo-tit .mono { font-size: .8rem; color: var(--accent); }
+.diapo-tema { margin: 0; }
+.diapo-tema a { color: var(--accent); font-weight: 600; }
+.diapo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.diapo-mini { display: flex; flex-direction: column; gap: 6px; padding: 6px; background: var(--panel); border: 1px solid var(--line, #33434c); border-radius: 10px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.diapo-mini img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; background: #000; }
+.diapo-mini span { font-size: .8rem; line-height: 1.25; }
+.diapo-mini b { color: var(--accent); margin-right: 4px; }
+.diapo-mini.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+@media (max-width: 600px) { .diapo-ctrl .btn { padding-inline: 10px; } .diapo-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); } }
+@media (max-width: 600px) { .tabs { gap: 0; } .tabs a { padding: 10px 8px; font-size: .95rem; } }

@@ -61,3 +61,11 @@ Después de editar, regenerar el archivo único:
 ```bash
 node scripts/construir.mjs
 ```
+
+## Diapositivas de clase (Ecografía Abdominal III)
+
+El curso 4 tiene una pestaña **Diapositivas** con las dos clases de la Dra. Kubatz La Madrid
+(«Peritoneo», 48 diapositivas, y «Patologías del peritoneo y retroperitoneo», 31). Cada diapositiva
+indica el tema del temario que la desarrolla, y cada tema enlaza a sus diapositivas.
+`contenido/diapositivas.js` solo guarda los títulos: las imágenes de las diapositivas no están en el
+repositorio y se publican únicamente con la versión privada (`scripts/construir.mjs --diapositivas diap/`).
